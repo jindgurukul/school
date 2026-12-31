@@ -373,7 +373,7 @@ export default function GalleryAlbumsPage() {
 
       {/* STATS */}
       {stats && website !== "all" && (
-        <Text as="div" size="1" color="gray" mb="1">Totals for all websites</Text>
+        <Text as="div" size="1" color="gray" mb="1">Totals for all your websites</Text>
       )}
       {stats && (
         <Grid columns={{ initial: "2", sm: "3", md: "5" }} gap="3" mb="4">

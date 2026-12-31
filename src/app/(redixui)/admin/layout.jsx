@@ -12,6 +12,8 @@ import {
 } from "@radix-ui/themes";
 import { LuMenu, LuPanelLeftClose, LuPanelLeftOpen } from "react-icons/lu";
 import { useAuth } from "@/context/AuthContext";
+import { AdminWebsitesProvider } from "@/context/AdminWebsitesContext";
+import { WEBSITES } from "@/lib/constants";
 import { useRouter, usePathname } from "next/navigation";
 import Sidebar, {
   ADMIN_HEADER_HEIGHT,
@@ -95,6 +97,8 @@ const AdminLayout = ({ children }) => {
       .filter((p) => p && p !== "admin" && !/^\d+$/.test(p) && !p.startsWith("["));
     const last = parts[parts.length - 1];
     if (!last) return "Dashboard";
+    const site = WEBSITES.find((w) => w.key === last || w.oldEnquiryKey === last);
+    if (site) return site.title;
     return last.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   })();
 
@@ -131,7 +135,7 @@ const AdminLayout = ({ children }) => {
       : LuPanelLeftClose;
 
   return (
-    <>
+    <AdminWebsitesProvider>
       <Flex style={{ minHeight: "100vh", position: "relative" }}>
         <Sidebar
           ref={sidebarRef}
@@ -243,7 +247,7 @@ const AdminLayout = ({ children }) => {
           <Box style={{ padding: "1rem" }}>{children}</Box>
         </Box>
       </Flex>
-    </>
+    </AdminWebsitesProvider>
   );
 };
 

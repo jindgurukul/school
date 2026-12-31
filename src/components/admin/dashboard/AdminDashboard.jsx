@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect -- data is loaded in effects */
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Badge, Box, Button, Card, Flex, Grid, Skeleton, Table, Text } from "@radix-ui/themes";
 import {
@@ -13,8 +13,9 @@ import {
   LuUsers,
 } from "react-icons/lu";
 import { useAuth } from "@/context/AuthContext";
+import { useAdminWebsites } from "@/context/AdminWebsitesContext";
 import useAdminAccess from "@/lib/hooks/useAdminAccess";
-import { DEPARTMENTS, websiteTitle } from "@/lib/constants";
+import { websiteTitle } from "@/lib/constants";
 import enquiriesServices from "@/lib/services/enquiriesServices";
 import eventServices from "@/lib/services/eventServices";
 import galleryServices, { formatBytes, formatDate } from "@/lib/services/galleryServices";
@@ -76,7 +77,10 @@ export default function AdminDashboard() {
   // Per section: undefined = loading, null = failed
   const [data, setData] = useState({});
 
-  const departments = useMemo(() => DEPARTMENTS.filter((d) => can(d.key)), [can]);
+  // Enquiries need only the website key; events and gallery need their own key too
+  const websites = useAdminWebsites();
+  const showEvents = can("events-view") && websites.length > 0;
+  const showGallery = can("gallery") && websites.length > 0;
 
   const load = useCallback(() => {
     if (!access_token) return;
@@ -91,18 +95,18 @@ export default function AdminDashboard() {
     if (can("users-view")) {
       run("users", userServices.getUsers({ page: 1, limit: 1 }, access_token), list);
     }
-    if (can("events-view")) {
+    if (showEvents) {
       run("events", eventServices.getAdminEvents({ page: 1, limit: 5 }, access_token), list);
     }
-    if (can("gallery")) {
+    if (showGallery) {
       run("gallery", galleryServices.getStats(access_token), (body) => body.data || {});
     }
-    departments.forEach(({ key }) => {
+    websites.forEach(({ key }) => {
       const base = { department: key, page: 1 };
       run(`enquiries:${key}`, enquiriesServices.getEnquiries({ ...base, limit: 5 }, access_token), list);
       run(`new:${key}`, enquiriesServices.getEnquiries({ ...base, limit: 1, status: "new" }, access_token), list);
     });
-  }, [access_token, can, departments]);
+  }, [access_token, can, websites, showEvents, showGallery]);
 
   useEffect(() => {
     load();
@@ -111,7 +115,7 @@ export default function AdminDashboard() {
   const { users, events, gallery } = data;
 
   // Latest 5 enquiries across the sites this admin can see
-  const siteLists = departments.map((d) => ({ ...d, state: data[`enquiries:${d.key}`] }));
+  const siteLists = websites.map((d) => ({ ...d, state: data[`enquiries:${d.key}`] }));
   const loaded = siteLists.filter((d) => d.state);
   const recent = siteLists.some((d) => d.state === undefined)
     ? undefined
@@ -124,7 +128,7 @@ export default function AdminDashboard() {
             .slice(0, 5),
         };
   const failedSites = recent ? siteLists.filter((d) => d.state === null).map((d) => d.title) : [];
-  const hasAny = can("users-view") || can("events-view") || can("gallery") || departments.length > 0;
+  const hasAny = can("users-view") || websites.length > 0;
 
   return (
     <Flex direction="column" gap="3">
@@ -141,22 +145,22 @@ export default function AdminDashboard() {
       {!hasAny && (
         <Card>
           <Text size="2" color="gray">
-            Your account has no module access yet. Ask a super admin to enable permissions for you.
+            Your account has no website or module access yet. Ask a super admin to enable permissions for you.
           </Text>
         </Card>
       )}
 
-      <Grid columns={{ initial: "1", xs: "2", lg: departments.length > 1 ? "3" : "4" }} gap="3">
+      <Grid columns={{ initial: "1", xs: "2", lg: websites.length > 1 ? "3" : "4" }} gap="3">
         {siteLists.map(({ key, title, state }) => (
           <StatCard
             key={key} icon={LuInbox} label={`${title} enquiries`} href={`/admin/inquiries/${key}`} state={state}
             value={state?.count} sub={data[`new:${key}`] ? `${data[`new:${key}`].count} new` : " "}
           />
         ))}
-        {can("events-view") && (
-          <StatCard icon={LuCalendarDays} label="Events" href="/admin/events" state={events} value={events?.count} sub="All websites" />
+        {showEvents && (
+          <StatCard icon={LuCalendarDays} label="Events" href="/admin/events" state={events} value={events?.count} sub={websites.map((w) => w.title).join(", ")} />
         )}
-        {can("gallery") && (
+        {showGallery && (
           <StatCard
             icon={LuImages} label="Photos" href="/admin/gallery" state={gallery}
             value={gallery?.images ?? 0}
@@ -169,8 +173,8 @@ export default function AdminDashboard() {
       </Grid>
 
       <Grid columns={{ initial: "1", lg: "2" }} gap="3">
-        {departments.length > 0 && (
-          <Panel title="Recent enquiries" href={departments.length === 1 ? `/admin/inquiries/${departments[0].key}` : ""} state={recent} empty="No enquiries yet">
+        {websites.length > 0 && (
+          <Panel title="Recent enquiries" href={websites.length === 1 ? `/admin/inquiries/${websites[0].key}` : ""} state={recent} empty="No enquiries yet">
             {failedSites.length > 0 && (
               <Text as="div" size="1" color="red" mb="1">Could not load: {failedSites.join(", ")}</Text>
             )}
@@ -198,7 +202,7 @@ export default function AdminDashboard() {
           </Panel>
         )}
 
-        {can("events-view") && (
+        {showEvents && (
           <Panel title="Latest events" href="/admin/events" state={events} empty="No events yet">
             <Table.Root size="1">
               <Table.Body>

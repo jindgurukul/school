@@ -24,10 +24,10 @@ import {
   LuUsers,
   LuX,
 } from "react-icons/lu";
-import { useAuth } from "@/context/AuthContext";
-import { DEPARTMENTS } from "@/lib/constants";
+import { useAdminWebsites } from "@/context/AdminWebsitesContext";
+import useAdminAccess from "@/lib/hooks/useAdminAccess";
 
-const navItems = [
+const navItems = (websites) => [
   { title: "Dashboard", icon: LuLayoutDashboard, path: "/admin", key: "dashboard" },
   {
     title: "Users",
@@ -44,23 +44,20 @@ const navItems = [
     icon: LuCalendarDays,
     path: "/admin/events",
     key: "events",
+    perWebsite: true,
     subTabs: [
       { title: "All Events", path: "/admin/events", key: "events-view" },
       { title: "Add Event", path: "/admin/events/new", key: "events-create" },
     ],
   },
-  { title: "Gallery", icon: LuImages, path: "/admin/gallery", key: "gallery" },
+  { title: "Gallery", icon: LuImages, path: "/admin/gallery", key: "gallery", perWebsite: true },
   {
     title: "Enquiries",
     icon: LuInbox,
     path: "/admin/inquiries",
     key: "inquiries",
-    // One entry per department; the department name is also its access key
-    subTabs: DEPARTMENTS.map((d) => ({
-      title: d.title,
-      path: `/admin/inquiries/${d.key}`,
-      key: d.key,
-    })),
+    // One entry per website this admin manages
+    subTabs: websites.map((w) => ({ title: w.title, path: `/admin/inquiries/${w.key}` })),
   },
   {
     title: "Settings",
@@ -84,43 +81,21 @@ const Sidebar = React.forwardRef(
     ref,
   ) => {
   const [openTabs, setOpenTabs] = useState({});
-  const { user } = useAuth();
+  const websites = useAdminWebsites();
+  const can = useAdminAccess();
   const pathname = usePathname();
-  const access = user?.access || {};
-  const isSuperAdmin = user?.role === "superadmin";
 
-  const hasAccess = (item) => {
-    // Always allow Dashboard & Settings
-    if (item.key === "dashboard" || item.key === "settings") {
-      return true;
-    }
-
-    if (isSuperAdmin) return true;
-    if (!item.key) return true;
-
-    return access[item.key] === true;
-  };
-
-  const filterSubTabs = (subTabs, parentKey) => {
-    return subTabs.filter((sub) => {
-      // Always allow Settings subTabs
-      if (parentKey === "settings") return true;
-
-      if (isSuperAdmin) return true;
-      if (!sub.key) return false;
-
-      return access[sub.key] === true;
-    });
-  };
-
-  const filteredNavItems = navItems
+  const filteredNavItems = navItems(websites)
     .map((item) => {
+      // Events and gallery also need at least one website
+      if (item.perWebsite && websites.length === 0) return null;
       if (item.subTabs) {
-        const allowedSubTabs = filterSubTabs(item.subTabs, item.key);
+        // Sub-links without a key are open to every admin
+        const allowedSubTabs = item.subTabs.filter((sub) => !sub.key || can(sub.key));
         if (allowedSubTabs.length === 0) return null;
         return { ...item, subTabs: allowedSubTabs };
       }
-      return hasAccess(item) ? item : null;
+      return item.key === "dashboard" || can(item.key) ? item : null;
     })
     .filter(Boolean);
 

@@ -2,35 +2,42 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { isWebsite } from "@/lib/constants";
+import { useAdminWebsites } from "@/context/AdminWebsitesContext";
 
 const KEY = "admin-website";
 
 const read = () => {
   try {
-    const saved = localStorage.getItem(KEY);
-    return isWebsite(saved) ? saved : "all";
+    return localStorage.getItem(KEY) || "all";
   } catch {
     return "all";
   }
 };
 
 /**
- * [website, setWebsite]: the website being managed ("all" or a WEBSITES key).
+ * [website, setWebsite]: the website being managed, "all" or the key of a website
+ * this admin may manage. With only one website it is always that one.
  * Shared by the events and gallery pages and remembered between visits.
  * null until it has been read.
  */
 export default function useWebsiteFilter() {
-  const [website, setValue] = useState(null);
+  const websites = useAdminWebsites();
+  const [saved, setSaved] = useState(null);
 
-  useEffect(() => setValue(read()), []);
+  useEffect(() => setSaved(read()), []);
 
   const setWebsite = useCallback((value) => {
-    setValue(value);
+    setSaved(value);
     try {
       localStorage.setItem(KEY, value);
     } catch {}
   }, []);
+
+  let website = saved;
+  if (saved !== null) {
+    if (websites.length === 1) website = websites[0].key;
+    else if (!websites.some((w) => w.key === saved)) website = "all";
+  }
 
   return [website, setWebsite];
 }

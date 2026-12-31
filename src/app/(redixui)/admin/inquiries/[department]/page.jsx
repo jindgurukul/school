@@ -2,6 +2,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   AlertDialog,
@@ -23,7 +24,8 @@ import { Copy, Pencil, RefreshCw, Search, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth } from "@/context/AuthContext";
 import Pagination from "@/components/utils/Pagination";
-import { DEPARTMENTS } from "@/lib/constants";
+import { WEBSITES } from "@/lib/constants";
+import useAdminAccess from "@/lib/hooks/useAdminAccess";
 import enquiriesServices from "@/lib/services/enquiriesServices";
 import { formatDate } from "@/lib/services/galleryServices";
 
@@ -46,6 +48,7 @@ export default function EnquiriesPage() {
 
 function DepartmentEnquiries({ department }) {
   const { access_token } = useAuth();
+  const can = useAdminAccess();
 
   const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(0);
@@ -62,7 +65,11 @@ function DepartmentEnquiries({ department }) {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [busy, setBusy] = useState(false);
 
-  const title = DEPARTMENTS.find((d) => d.key === department)?.title || department;
+  const site = WEBSITES.find((w) => w.key === department || w.oldEnquiryKey === department);
+  const isOld = site?.oldEnquiryKey === department;
+  const title = site?.title || department;
+  // The other list of this website: current <-> old enquiries
+  const otherKey = isOld ? site.key : site?.oldEnquiryKey;
 
   // Search is sent 400ms after typing stops
   useEffect(() => {
@@ -162,11 +169,18 @@ function DepartmentEnquiries({ department }) {
     <Flex direction="column" gap="2">
       <Flex justify="between" align="center" gap="2">
         <h6 className="truncate font-semibold">
-          {title} Enquiries <span className="font-normal text-[var(--gray-11)]">({total})</span>
+          {title} {isOld ? "Old Enquiries" : "Enquiries"} <span className="font-normal text-[var(--gray-11)]">({total})</span>
         </h6>
-        <IconButton size="1" variant="soft" color="gray" onClick={load} disabled={loading} aria-label="Refresh" title="Refresh">
-          <RefreshCw size={13} />
-        </IconButton>
+        <Flex gap="1" flexShrink="0">
+          {otherKey && can(otherKey) && (
+            <Button asChild size="1" variant="soft" color="gray">
+              <Link href={`/admin/inquiries/${otherKey}`}>{isOld ? "Current enquiries" : "Old enquiries"}</Link>
+            </Button>
+          )}
+          <IconButton size="1" variant="soft" color="gray" onClick={load} disabled={loading} aria-label="Refresh" title="Refresh">
+            <RefreshCw size={13} />
+          </IconButton>
+        </Flex>
       </Flex>
 
       <Flex gap="1" wrap="wrap">

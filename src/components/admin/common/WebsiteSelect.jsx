@@ -2,10 +2,12 @@
 
 import React from "react";
 import { Select } from "@radix-ui/themes";
-import { WEBSITES } from "@/lib/constants";
+import { useAdminWebsites } from "@/context/AdminWebsitesContext";
 
-// Website picker. `allowAll` adds "All websites" (for filters).
+// Picks one of the websites this admin manages. `allowAll` adds "All websites" (for filters).
 export default function WebsiteSelect({ value, onChange, allowAll = false, size = "2", invalid = false, style }) {
+  const websites = useAdminWebsites();
+
   return (
     <Select.Root size={size} value={value || undefined} onValueChange={onChange}>
       <Select.Trigger
@@ -16,8 +18,8 @@ export default function WebsiteSelect({ value, onChange, allowAll = false, size 
         style={{ width: "100%", ...style }}
       />
       <Select.Content position="popper">
-        {allowAll && <Select.Item value="all">All websites</Select.Item>}
-        {WEBSITES.map((w) => (
+        {allowAll && websites.length !== 1 && <Select.Item value="all">All websites</Select.Item>}
+        {websites.map((w) => (
           <Select.Item key={w.key} value={w.key}>{w.title}</Select.Item>
         ))}
       </Select.Content>

@@ -9,6 +9,7 @@ import {
   Badge,
   Box,
   Button,
+  Callout,
   Card,
   Flex,
   Select,
@@ -30,7 +31,7 @@ import {
   toDateInput,
 } from "@/components/profile/FormSection";
 import { USERNAME_REGEX, USERNAME_RULE, normalizeUsername } from "@/components/profile/profileHelpers";
-import accessConfig from "./accessConfig";
+import accessConfig, { WEBSITE_KEYS, WEBSITE_SECTION_KEYS } from "./accessConfig";
 
 const TEXT_FIELDS = ["name", "username", "email", ...PERSONAL_FIELDS.map((f) => f.name)];
 
@@ -104,6 +105,8 @@ export default function UserPage() {
   };
   const hasChanges = Object.keys(changes).length > 0;
   const hasErrors = Object.values(errors).some(Boolean);
+  const missingWebsite =
+    WEBSITE_SECTION_KEYS.some((k) => form.access?.[k]) && !WEBSITE_KEYS.some((k) => form.access?.[k]);
 
   const set = (name, value) => setForm((prev) => ({ ...prev, [name]: value }));
   const setRole = (role) =>
@@ -210,17 +213,23 @@ export default function UserPage() {
         <>
           <Separator size="4" />
           <Text size="2" weight="bold">Access permissions</Text>
+          {missingWebsite && (
+            <Callout.Root color="amber" size="1" role="alert">
+              <Callout.Text>Events and gallery will not open until you also choose at least one website.</Callout.Text>
+            </Callout.Root>
+          )}
           <div className="permission-grid">
-            {accessConfig.map(({ group, keys }) => {
+            {accessConfig.map(({ group, hint, keys, labels }) => {
               const allOn = keys.every((k) => form.access?.[k]);
               return (
                 <Card key={group} className="permission-card">
-                  <Flex justify="between" align="center" mb="3">
+                  <Flex justify="between" align="center" mb="1">
                     <Text size="2" weight="bold">{group}</Text>
                     <Button size="1" variant="ghost" disabled={!canEdit} onClick={() => setAccess(keys, !allOn)}>
                       {allOn ? "None" : "All"}
                     </Button>
                   </Flex>
+                  <Text as="div" size="1" color="gray" mb="3">{hint}</Text>
                   {keys.map((key) => (
                     <Text as="label" size="1" key={key} mb="2" style={{ display: "flex", gap: 8, alignItems: "center" }}>
                       <Switch
@@ -229,7 +238,7 @@ export default function UserPage() {
                         checked={Boolean(form.access?.[key])}
                         onCheckedChange={(v) => setAccess([key], v)}
                       />
-                      {key}
+                      {labels?.[key] || key}
                     </Text>
                   ))}
                 </Card>
