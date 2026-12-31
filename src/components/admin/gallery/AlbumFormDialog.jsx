@@ -14,7 +14,8 @@ import {
 } from "@radix-ui/themes";
 import toast from "react-hot-toast";
 import { FaExclamationTriangle } from "react-icons/fa";
-import WebsiteSelect from "@/components/admin/common/WebsiteSelect";
+import { useAdminWebsites } from "@/context/AdminWebsitesContext";
+import ChoiceButtons from "@/components/admin/common/ChoiceButtons";
 import galleryServices, { errorOf, flag, isOk } from "@/lib/services/galleryServices";
 
 const EMPTY = {
@@ -52,6 +53,7 @@ const Field = ({ label, children, hint }) => (
  */
 export function AlbumForm({ album, token, defaultWebsite = "", onSaved, onCancel, submitLabel }) {
   const isEdit = Boolean(album?.id);
+  const websites = useAdminWebsites();
 
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
@@ -123,7 +125,12 @@ export function AlbumForm({ album, token, defaultWebsite = "", onSaved, onCancel
   return (
     <Flex direction="column" gap="3">
       <Field label="Website *" hint={isEdit ? "Changing this moves the album to another website." : ""}>
-        <WebsiteSelect value={form.department} onChange={(department) => setForm({ ...form, department })} />
+        <ChoiceButtons
+          label="Website"
+          options={websites}
+          value={form.department}
+          onChange={(department) => setForm({ ...form, department })}
+        />
       </Field>
 
       <Field label="Title *">

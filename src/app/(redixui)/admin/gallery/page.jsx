@@ -43,7 +43,8 @@ import galleryServices, {
 import SortableList, { DragHandle } from "@/components/admin/common/SortableList";
 import { websiteTitle } from "@/lib/constants";
 import useWebsiteFilter from "@/lib/hooks/useWebsiteFilter";
-import WebsiteSelect from "@/components/admin/common/WebsiteSelect";
+import { useAdminWebsites } from "@/context/AdminWebsitesContext";
+import ChoiceButtons from "@/components/admin/common/ChoiceButtons";
 import AlbumFormDialog from "@/components/admin/gallery/AlbumFormDialog";
 import VisibilityBadges from "@/components/admin/gallery/VisibilityBadges";
 
@@ -58,6 +59,13 @@ const VISIBILITY_FILTERS = {
   hidden_website: { label: "Hidden on website", params: { show_on_website: 0 } },
   hidden_app: { label: "Hidden in app", params: { show_on_app: 0 } },
 };
+
+const VISIBILITY_OPTIONS = Object.entries(VISIBILITY_FILTERS).map(([key, { label }]) => ({ key, title: label }));
+const STATUS_OPTIONS = [
+  { key: "all", title: "All statuses" },
+  { key: "active", title: "Active" },
+  { key: "inactive", title: "Inactive" },
+];
 
 // The filter lives in ?visibility= so it survives refresh and back navigation
 const readVisibilityParam = () => {
@@ -91,6 +99,8 @@ export default function GalleryAlbumsPage() {
   const [loading, setLoading] = useState(false);
   const [savingOrder, setSavingOrder] = useState(false);
 
+  const websites = useAdminWebsites();
+  const websiteOptions = websites.length === 1 ? websites : [{ key: "all", title: "All websites" }, ...websites];
   const [website, setWebsite] = useWebsiteFilter();
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
@@ -413,10 +423,14 @@ export default function GalleryAlbumsPage() {
       )}
 
       {/* FILTERS */}
+      <Flex direction="column" gap="2" mb="3">
+        <ChoiceButtons compact label="Website" options={websiteOptions} value={website || "all"} onChange={setWebsite} />
+        <Flex gap="2" wrap="wrap" style={{ columnGap: 20 }}>
+          <ChoiceButtons compact label="Status" options={STATUS_OPTIONS} value={status} onChange={setStatus} />
+          <ChoiceButtons compact label="Visibility" options={VISIBILITY_OPTIONS} value={visibility} onChange={changeVisibility} />
+        </Flex>
+      </Flex>
       <Flex gap="3" mb="3" wrap="wrap">
-        <Box style={{ minWidth: 160 }}>
-          <WebsiteSelect allowAll value={website || "all"} onChange={setWebsite} />
-        </Box>
         <TextField.Root
           placeholder="Search albums..."
           value={search}
@@ -427,24 +441,6 @@ export default function GalleryAlbumsPage() {
             <FaSearch size={12} />
           </TextField.Slot>
         </TextField.Root>
-        <Select.Root value={status} onValueChange={setStatus}>
-          <Select.Trigger style={{ minWidth: 130 }} />
-          <Select.Content>
-            <Select.Item value="all">All statuses</Select.Item>
-            <Select.Item value="active">Active</Select.Item>
-            <Select.Item value="inactive">Inactive</Select.Item>
-          </Select.Content>
-        </Select.Root>
-        <Select.Root value={visibility} onValueChange={changeVisibility}>
-          <Select.Trigger style={{ minWidth: 160 }} />
-          <Select.Content>
-            {Object.entries(VISIBILITY_FILTERS).map(([key, { label }]) => (
-              <Select.Item key={key} value={key}>
-                {label}
-              </Select.Item>
-            ))}
-          </Select.Content>
-        </Select.Root>
         <Select.Root value={year} onValueChange={setYear}>
           <Select.Trigger style={{ minWidth: 110 }} />
           <Select.Content>

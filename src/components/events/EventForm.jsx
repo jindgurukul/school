@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { Box, Button, Callout, Card, Flex, Grid, Select, Text, TextArea, TextField } from "@radix-ui/themes";
+import { Box, Button, Callout, Card, Flex, Grid, Text, TextArea, TextField } from "@radix-ui/themes";
 import toast from "react-hot-toast";
 import "react-quill-new/dist/quill.snow.css";
 import { useAuth } from "@/context/AuthContext";
@@ -12,7 +12,8 @@ import uploadServices from "@/lib/services/uploadServices";
 import eventServices from "@/lib/services/eventServices";
 import { conf } from "@/lib/conf";
 import useWebsiteFilter from "@/lib/hooks/useWebsiteFilter";
-import WebsiteSelect from "@/components/admin/common/WebsiteSelect";
+import { useAdminWebsites } from "@/context/AdminWebsitesContext";
+import ChoiceButtons from "@/components/admin/common/ChoiceButtons";
 
 const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
 
@@ -37,6 +38,12 @@ const EMPTY = {
   canonical_url: "",
   status: "draft",
 };
+
+const STATUSES = [
+  { key: "draft", title: "Draft" },
+  { key: "published", title: "Published" },
+  { key: "archived", title: "Archived" },
+];
 
 const MAX_IMAGE_BYTES = 1.5 * 1024 * 1024;
 
@@ -79,6 +86,7 @@ export default function EventForm({ mode = "create", eventData = null }) {
   const [dragActive, setDragActive] = useState(false);
 
   // A new event starts on the website chosen in the events list
+  const websites = useAdminWebsites();
   const [website] = useWebsiteFilter();
   useEffect(() => {
     if (isEdit || !website || website === "all") return;
@@ -182,7 +190,9 @@ export default function EventForm({ mode = "create", eventData = null }) {
         <Flex direction="column" gap="3" minWidth="0">
           <Box>
             <Text as="div" size="1" weight="medium" color="gray" mb="1">Website *</Text>
-            <WebsiteSelect
+            <ChoiceButtons
+              label="Website"
+              options={websites}
               value={form.department}
               invalid={Boolean(errors.department)}
               onChange={(department) => setForm((prev) => ({ ...prev, department }))}
@@ -291,14 +301,12 @@ export default function EventForm({ mode = "create", eventData = null }) {
 
           <Card>
             <Text as="div" size="2" weight="bold" mb="2">Status</Text>
-            <Select.Root value={form.status} onValueChange={(status) => setForm((prev) => ({ ...prev, status }))}>
-              <Select.Trigger style={{ width: "100%" }} aria-label="Status" />
-              <Select.Content position="popper">
-                <Select.Item value="draft">Draft</Select.Item>
-                <Select.Item value="published">Published</Select.Item>
-                <Select.Item value="archived">Archived</Select.Item>
-              </Select.Content>
-            </Select.Root>
+            <ChoiceButtons
+              label="Status"
+              options={STATUSES}
+              value={form.status}
+              onChange={(status) => setForm((prev) => ({ ...prev, status }))}
+            />
             {message && (
               <Callout.Root color="red" size="1" mt="2" role="alert">
                 <Callout.Text>{message}</Callout.Text>
