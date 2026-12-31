@@ -16,6 +16,8 @@ import LogoMeaning from "@/components/sections/LogoMeaning";
 import StatsBand from "@/components/sections/StatsBand";
 import Leadership from "@/components/sections/Leadership";
 import Timeline from "@/components/sections/Timeline";
+import Reveal from "@/components/ui/Reveal";
+import EnquiryForm from "@/components/sections/EnquiryForm";
 import GalleryGrid from "@/components/sections/GalleryGrid";
 import { featuredGallery } from "@/data/images";
 
@@ -70,6 +72,16 @@ export default function Home() {
           <div className="mt-12 text-center">
             <Button href="/about#history" variant="gold">View More <ArrowRight className="h-4 w-4" /></Button>
           </div>
+        </div>
+      </section>
+
+      {/* Admission enquiry */}
+      <section className="py-24">
+        <div className="container-x">
+          <SectionHeading eyebrow="Admissions 2027-28" title="Admission" highlight="Enquiry" text="Fill in the details and our admission team will call you back." />
+          <Reveal className="mx-auto max-w-3xl rounded-2xl bg-ivory p-6 shadow-xl shadow-maroon-900/10 ring-1 ring-line sm:p-8">
+            <EnquiryForm />
+          </Reveal>
         </div>
       </section>
 

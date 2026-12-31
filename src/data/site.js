@@ -388,7 +388,6 @@ export const navigation = [
       { label: "Facilities", href: "/facilities" },
       { label: "Events", href: "/events" },
       { label: "Photo Gallery", href: "/gallery" },
-      { label: "Video Gallery", href: "/videos" },
     ],
   },
   {

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Download, Expand, X } from "lucide-react";
+import PhotoColumns from "@/components/ui/PhotoColumns";
 import SmartImage from "@/components/ui/SmartImage";
 
 const PAGE = 24;
@@ -27,15 +28,14 @@ function Overlay({ g }) {
 /*
   Two layouts:
   - "bento"   — fixed-height tiles with a few large ones; for short, curated lists.
-  - "masonry" — natural aspect ratios in columns, with filters and "load more".
+  - "masonry" — natural aspect ratios in columns, with filters; more photos load on scroll.
 */
 export default function GalleryGrid({ items, categories = [], limit, filters = true, layout = "masonry" }) {
   const [cat, setCat] = useState("All");
-  const [shown, setShown] = useState(PAGE);
   const [idx, setIdx] = useState(null);
 
   const filtered = useMemo(() => (cat === "All" ? items : items.filter((g) => g.category === cat)), [cat, items]);
-  const list = useMemo(() => filtered.slice(0, limit || shown), [filtered, limit, shown]);
+  const list = useMemo(() => (limit ? filtered.slice(0, limit) : filtered), [filtered, limit]);
 
   const prev = useCallback(() => setIdx((i) => (i - 1 + list.length) % list.length), [list.length]);
   const next = useCallback(() => setIdx((i) => (i + 1) % list.length), [list.length]);
@@ -68,10 +68,7 @@ export default function GalleryGrid({ items, categories = [], limit, filters = t
           {["All", ...categories].filter((c) => counts[c]).map((c) => (
             <button
               key={c}
-              onClick={() => {
-                setCat(c);
-                setShown(PAGE);
-              }}
+              onClick={() => setCat(c)}
               className={`relative rounded-full px-5 py-2 text-sm font-semibold transition ${cat === c ? "text-white" : "bg-ivory text-maroon-800 ring-1 ring-line hover:ring-gold-500"}`}
             >
               {cat === c && <motion.span layoutId="gallery-pill" className="absolute inset-0 rounded-full bg-maroon-800" />}
@@ -101,33 +98,24 @@ export default function GalleryGrid({ items, categories = [], limit, filters = t
           ))}
         </div>
       ) : (
-        <div className="columns-2 gap-3 sm:gap-4 md:columns-3 lg:columns-4">
-          {list.map((g, i) => (
+        <PhotoColumns
+          key={cat}
+          items={list}
+          pageSize={PAGE}
+          renderItem={(g, i) => (
             <motion.button
-              key={`${cat}-${g.slug || g.src}`}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: Math.min(i % PAGE, 12) * 0.03 }}
               onClick={() => setIdx(i)}
-              className="group relative mb-3 block w-full break-inside-avoid overflow-hidden rounded-2xl bg-maroon-900 sm:mb-4"
+              className="group relative block w-full overflow-hidden rounded-2xl bg-maroon-900"
               style={{ aspectRatio: g.w && g.h ? `${g.w} / ${g.h}` : "4 / 3" }}
             >
               <SmartImage src={g.src} alt={g.title} label={g.title} variant={variants[i % 4]} className="absolute inset-0 transition duration-700 group-hover:scale-105" />
               <Overlay g={g} />
             </motion.button>
-          ))}
-        </div>
-      )}
-
-      {!limit && filtered.length > shown && (
-        <div className="mt-10 text-center">
-          <button
-            onClick={() => setShown((s) => s + PAGE)}
-            className="inline-flex items-center gap-2 rounded-md bg-maroon-800 px-7 py-3 text-sm font-semibold uppercase tracking-wider text-white transition hover:bg-maroon-700"
-          >
-            Load More Photos <span className="text-gold-400">({filtered.length - shown})</span>
-          </button>
-        </div>
+          )}
+        />
       )}
 
       <AnimatePresence>
