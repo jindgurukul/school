@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { ArrowLeft } from "lucide-react";
 import GalleryGrid from "@/components/sections/GalleryGrid";
 import PageHero from "@/components/ui/PageHero";
-import { formatDate, getAlbum } from "@/lib/schoolApi";
+import { formatDate, getAlbum, toPhotos } from "@/lib/schoolApi";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -32,16 +32,7 @@ async function AlbumDetail({ params }) {
 
   const { title } = album;
   const subtitle = [album.event_date && formatDate(album.event_date), album.location].filter(Boolean).join(" · ");
-  const photos = (album.images?.data ?? []).map((p) => ({
-    slug: p.public_id,
-    src: p.thumbnail_url,
-    full: p.display_url,
-    title: p.title || p.caption || title,
-    category: title,
-    w: p.width,
-    h: p.height,
-    download: p.can_download ? p.download_url : "",
-  }));
+  const photos = toPhotos(album);
 
   return (
     <>

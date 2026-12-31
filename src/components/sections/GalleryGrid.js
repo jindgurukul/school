@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Download, Expand, X } from "lucide-react";
-import { gallery, galleryCategories } from "@/data/images";
 import SmartImage from "@/components/ui/SmartImage";
 
 const PAGE = 24;
@@ -30,7 +29,7 @@ function Overlay({ g }) {
   - "bento"   — fixed-height tiles with a few large ones; for short, curated lists.
   - "masonry" — natural aspect ratios in columns, with filters and "load more".
 */
-export default function GalleryGrid({ items = gallery, limit, filters = true, layout = "masonry" }) {
+export default function GalleryGrid({ items, categories = [], limit, filters = true, layout = "masonry" }) {
   const [cat, setCat] = useState("All");
   const [shown, setShown] = useState(PAGE);
   const [idx, setIdx] = useState(null);
@@ -66,7 +65,7 @@ export default function GalleryGrid({ items = gallery, limit, filters = true, la
     <>
       {filters && (
         <div className="mb-10 flex flex-wrap justify-center gap-2">
-          {["All", ...galleryCategories].filter((c) => counts[c]).map((c) => (
+          {["All", ...categories].filter((c) => counts[c]).map((c) => (
             <button
               key={c}
               onClick={() => {

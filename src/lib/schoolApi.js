@@ -34,11 +34,32 @@ export async function getEvent(slug) {
 }
 
 export async function getAlbums() {
-  return (await apiGet("gallery/index", { platform: "website", limit: "100" })) ?? [];
+  return (await apiGet("gallery/index", { platform: "website", limit: "100", sort_by: "sort_order", sort_dir: "asc" })) ?? [];
 }
 
 export async function getAlbum(slug) {
   return apiGet("gallery/index", { platform: "website", slug, images_limit: "500" });
+}
+
+// Every album together with its photos, in the order set in the admin panel
+export async function getAlbumsWithPhotos() {
+  const albums = await getAlbums();
+  const full = await Promise.all(albums.map((a) => getAlbum(a.slug)));
+  return full.filter((a) => a !== null);
+}
+
+// Photos in the shape GalleryGrid uses
+export function toPhotos(album) {
+  return (album.images?.data ?? []).filter((p) => p.sizes.length > 0).map((p) => ({
+    slug: p.public_id,
+    src: (p.sizes.find((s) => s.width >= 640) ?? p.sizes[p.sizes.length - 1]).url,
+    full: p.display_url,
+    title: p.title || p.caption || album.title,
+    category: album.title,
+    w: p.width,
+    h: p.height,
+    download: p.can_download ? p.download_url : "",
+  }));
 }
 
 /* ---------- Formatting ---------- */

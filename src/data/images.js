@@ -25,20 +25,6 @@ export const images = {
 // Gallery items: `src` is the grid thumbnail, `full` the lightbox image.
 const toItem = (p) => ({ ...p, src: thumb(p.slug), full: photo(p.slug) });
 
-// Interleave categories so the "All" view mixes campus, labs, sports, culture...
-function interleave(list) {
-  const groups = {};
-  for (const p of list) (groups[p.category] ||= []).push(p);
-  const out = [];
-  for (let i = 0; out.length < list.length; i++) {
-    for (const g of Object.values(groups)) if (g[i]) out.push(g[i]);
-  }
-  return out;
-}
-
-export const galleryCategories = [...new Set(photoList.map((p) => p.category))];
-export const gallery = interleave(photoList).map(toItem);
-
 const bySlug = Object.fromEntries(photoList.map((p) => [p.slug, toItem(p)]));
 export const pick = (...slugs) => slugs.map((s) => bySlug[s]);
 

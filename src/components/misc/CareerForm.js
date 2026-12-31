@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
+import { SITE_DEPARTMENT } from "@/lib/constants";
+import enquiriesServices from "@/lib/services/enquiriesServices";
 
 export const positions = ["PGT", "TGT", "PRT", "Sports Coach", "Administration", "Other"];
 const initial = { name: "", email: "", phone: "", position: "", experience: "", message: "" };
@@ -32,17 +34,17 @@ export default function CareerForm() {
     setErrors(found);
     if (Object.keys(found).length) return;
     setStatus("sending");
-    try {
-      const res = await fetch("/api/enquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...v, type: "career" }),
-      });
-      if (!res.ok) throw new Error();
-      setStatus("done");
-    } catch {
-      setStatus("error");
-    }
+    // Position and experience are not API fields: they are merged into the message
+    const res = await enquiriesServices.submitEnquiry(SITE_DEPARTMENT, {
+      ...v,
+      name: v.name.trim(),
+      email: v.email.trim(),
+      phone: v.phone.replace(/\D/g, "").slice(-10),
+      type: "career",
+      subject: `Job application: ${v.position}`,
+      experience: `${v.experience} years`,
+    });
+    setStatus(res.success ? "done" : "error");
   }
 
   if (status === "done") {
@@ -63,9 +65,9 @@ export default function CareerForm() {
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
-      <div><input className={field("name")} placeholder="Full Name *" value={v.name} onChange={set("name")} aria-label="Full name" />{err("name")}</div>
-      <div><input className={field("email")} type="email" placeholder="Email *" value={v.email} onChange={set("email")} aria-label="Email" />{err("email")}</div>
-      <div><input className={field("phone")} inputMode="tel" maxLength={14} placeholder="Mobile Number *" value={v.phone} onChange={set("phone")} aria-label="Mobile number" />{err("phone")}</div>
+      <div><input className={field("name")} placeholder="Full Name *" maxLength={100} value={v.name} onChange={set("name")} aria-label="Full name" />{err("name")}</div>
+      <div><input className={field("email")} type="email" placeholder="Email *" maxLength={100} value={v.email} onChange={set("email")} aria-label="Email" />{err("email")}</div>
+      <div><input className={field("phone")} inputMode="tel" maxLength={16} placeholder="Mobile Number *" value={v.phone} onChange={set("phone")} aria-label="Mobile number" />{err("phone")}</div>
       <div>
         <select className={field("position")} value={v.position} onChange={set("position")} aria-label="Position">
           <option value="">Position Applying For *</option>

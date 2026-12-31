@@ -45,10 +45,10 @@ export default function EnquiryForm({ compact = false, onDone }) {
     if (Object.keys(found).length) return;
     setStatus("sending");
     const res = await enquiriesServices.submitEnquiry(SITE_DEPARTMENT, {
+      ...values,
       name: values.name.trim(),
       email: values.email.trim(),
       phone: phoneDigits(values.phone),
-      type: values.type,
       subject: values.subject.trim(),
       message: values.message.trim(),
     });
