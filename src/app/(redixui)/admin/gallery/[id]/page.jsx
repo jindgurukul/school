@@ -46,6 +46,7 @@ import galleryServices, {
   isOk,
   listOf,
 } from "@/lib/services/galleryServices";
+import { websiteTitle } from "@/lib/constants";
 import { AlbumForm } from "@/components/admin/gallery/AlbumFormDialog";
 import PhotoUploader from "@/components/admin/gallery/PhotoUploader";
 import SortablePhotoGrid from "@/components/admin/gallery/SortablePhotoGrid";
@@ -393,6 +394,7 @@ export default function AlbumEditorPage() {
           <Box style={{ flex: 1, minWidth: 220 }}>
             <Flex gap="2" align="center" wrap="wrap">
               <Heading size="5">{album.title}</Heading>
+              <Badge variant="soft">{websiteTitle(album.department)}</Badge>
               <Badge color={album.status === "active" ? "green" : "gray"} variant="soft">
                 {album.status === "active" ? "Published" : "Hidden"}
               </Badge>
@@ -682,7 +684,7 @@ export default function AlbumEditorPage() {
             <Select.Content>
               {albums.map((a) => (
                 <Select.Item key={a.id} value={String(a.id)}>
-                  {a.title}
+                  {a.title} ({websiteTitle(a.department)})
                 </Select.Item>
               ))}
             </Select.Content>

@@ -14,9 +14,11 @@ import {
 } from "@radix-ui/themes";
 import toast from "react-hot-toast";
 import { FaExclamationTriangle } from "react-icons/fa";
+import WebsiteSelect from "@/components/admin/common/WebsiteSelect";
 import galleryServices, { errorOf, flag, isOk } from "@/lib/services/galleryServices";
 
 const EMPTY = {
+  department: "",
   title: "",
   slug: "",
   description: "",
@@ -48,7 +50,7 @@ const Field = ({ label, children, hint }) => (
  * mode "dialog" (create/edit popup) or "inline" (album editor page).
  * album = null → create mode.
  */
-export function AlbumForm({ album, token, onSaved, onCancel, submitLabel }) {
+export function AlbumForm({ album, token, defaultWebsite = "", onSaved, onCancel, submitLabel }) {
   const isEdit = Boolean(album?.id);
 
   const [form, setForm] = useState(EMPTY);
@@ -59,6 +61,7 @@ export function AlbumForm({ album, token, onSaved, onCancel, submitLabel }) {
     setForm(
       album
         ? {
+            department: album.department || "",
             title: album.title || "",
             slug: album.slug || "",
             description: album.description || "",
@@ -70,14 +73,18 @@ export function AlbumForm({ album, token, onSaved, onCancel, submitLabel }) {
             show_on_website: flag(album.show_on_website),
             show_on_app: flag(album.show_on_app),
           }
-        : EMPTY,
+        : { ...EMPTY, department: defaultWebsite },
     );
     setError("");
-  }, [album]);
+  }, [album, defaultWebsite]);
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
   const handleSave = async () => {
+    if (!form.department) {
+      setError("Choose the website for this album.");
+      return;
+    }
     if (!form.title.trim()) {
       setError("Title is required.");
       return;
@@ -86,6 +93,7 @@ export function AlbumForm({ album, token, onSaved, onCancel, submitLabel }) {
     setError("");
 
     const payload = {
+      department: form.department,
       title: form.title.trim(),
       description: form.description.trim() || null,
       location: form.location.trim() || null,
@@ -114,6 +122,10 @@ export function AlbumForm({ album, token, onSaved, onCancel, submitLabel }) {
 
   return (
     <Flex direction="column" gap="3">
+      <Field label="Website *" hint={isEdit ? "Changing this moves the album to another website." : ""}>
+        <WebsiteSelect value={form.department} onChange={(department) => setForm({ ...form, department })} />
+      </Field>
+
       <Field label="Title *">
         <TextField.Root
           placeholder="E.g., Annual Function 2026"
@@ -257,7 +269,7 @@ export function AlbumForm({ album, token, onSaved, onCancel, submitLabel }) {
   );
 }
 
-export default function AlbumFormDialog({ open, onOpenChange, album, token, onSaved }) {
+export default function AlbumFormDialog({ open, onOpenChange, album, token, defaultWebsite, onSaved }) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Content style={{ maxWidth: 560 }}>
@@ -271,6 +283,7 @@ export default function AlbumFormDialog({ open, onOpenChange, album, token, onSa
           <AlbumForm
             album={album}
             token={token}
+            defaultWebsite={defaultWebsite}
             onCancel={() => onOpenChange(false)}
             onSaved={(...args) => {
               onOpenChange(false);

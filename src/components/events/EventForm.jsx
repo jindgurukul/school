@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Box, Button, Callout, Card, Flex, Grid, Select, Text, TextArea, TextField } from "@radix-ui/themes";
@@ -11,10 +11,13 @@ import useAdminAccess from "@/lib/hooks/useAdminAccess";
 import uploadServices from "@/lib/services/uploadServices";
 import eventServices from "@/lib/services/eventServices";
 import { conf } from "@/lib/conf";
+import useWebsiteFilter from "@/lib/hooks/useWebsiteFilter";
+import WebsiteSelect from "@/components/admin/common/WebsiteSelect";
 
 const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
 
 const EMPTY = {
+  department: "",
   title: "",
   slug: "",
   excerpt: "",
@@ -75,6 +78,14 @@ export default function EventForm({ mode = "create", eventData = null }) {
   const [uploading, setUploading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
 
+  // A new event starts on the website chosen in the events list
+  const [website] = useWebsiteFilter();
+  useEffect(() => {
+    if (isEdit || !website || website === "all") return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setForm((prev) => (prev.department ? prev : { ...prev, department: website }));
+  }, [isEdit, website]);
+
   const allowed = can(isEdit ? "events-edit" : "events-create");
   const coverUrl = form.cover_image_url ? `${conf.uploadsURL}/events/${form.cover_image_url}` : "";
 
@@ -101,6 +112,7 @@ export default function EventForm({ mode = "create", eventData = null }) {
 
   const validate = () => {
     const e = {};
+    if (!form.department) e.department = "Website is required";
     if (!form.title.trim()) e.title = "Title is required";
     if (!form.slug.trim()) e.slug = "Slug is required";
     if (!form.start_date) e.start_date = "Start date is required";
@@ -168,6 +180,15 @@ export default function EventForm({ mode = "create", eventData = null }) {
 
       <Grid columns={{ initial: "1", md: "3fr 1fr" }} gap="3">
         <Flex direction="column" gap="3" minWidth="0">
+          <Box>
+            <Text as="div" size="1" weight="medium" color="gray" mb="1">Website *</Text>
+            <WebsiteSelect
+              value={form.department}
+              invalid={Boolean(errors.department)}
+              onChange={(department) => setForm((prev) => ({ ...prev, department }))}
+            />
+            {errors.department && <Text as="div" size="1" color="red" mt="1">{errors.department}</Text>}
+          </Box>
           <Field label="Title *" error={errors.title}>{input("title")}</Field>
           <Field label="Slug *" error={errors.slug}>{input("slug")}</Field>
           <Field label="Excerpt">

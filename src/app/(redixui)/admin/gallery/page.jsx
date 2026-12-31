@@ -41,6 +41,9 @@ import galleryServices, {
   isOk,
 } from "@/lib/services/galleryServices";
 import SortableList, { DragHandle } from "@/components/admin/common/SortableList";
+import { websiteTitle } from "@/lib/constants";
+import useWebsiteFilter from "@/lib/hooks/useWebsiteFilter";
+import WebsiteSelect from "@/components/admin/common/WebsiteSelect";
 import AlbumFormDialog from "@/components/admin/gallery/AlbumFormDialog";
 import VisibilityBadges from "@/components/admin/gallery/VisibilityBadges";
 
@@ -88,6 +91,7 @@ export default function GalleryAlbumsPage() {
   const [loading, setLoading] = useState(false);
   const [savingOrder, setSavingOrder] = useState(false);
 
+  const [website, setWebsite] = useWebsiteFilter();
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
@@ -100,7 +104,7 @@ export default function GalleryAlbumsPage() {
   const [deleteConfirm, setDeleteConfirm] = useState("");
   const [deleting, setDeleting] = useState(false);
 
-  // Drag-and-drop only makes sense on the full, unfiltered list
+  // Drag-and-drop needs every album of a website, so only the website filter allows it
   const isFiltered =
     Boolean(query) || status !== "all" || year !== "all" || visibility !== "all";
 
@@ -111,7 +115,7 @@ export default function GalleryAlbumsPage() {
   }, [access_token]);
 
   const fetchAlbums = useCallback(async () => {
-    if (!access_token) return;
+    if (!access_token || !website) return;
     setLoading(true);
     // Load everything on one page so drag-and-drop stays simple
     const res = await galleryServices.getAdminAlbums(
@@ -120,6 +124,7 @@ export default function GalleryAlbumsPage() {
         limit: 500,
         sort_by: "sort_order",
         sort_dir: "asc",
+        department: website === "all" ? "" : website,
         search: query,
         status: status === "all" ? "" : status,
         year: year === "all" ? "" : year,
@@ -133,7 +138,7 @@ export default function GalleryAlbumsPage() {
       toast.error(errorOf(res, "Could not load albums"));
     }
     setLoading(false);
-  }, [access_token, query, status, year, visibility]);
+  }, [access_token, website, query, status, year, visibility]);
 
   useEffect(() => {
     fetchAlbums();
@@ -288,9 +293,9 @@ export default function GalleryAlbumsPage() {
             </Text>
           </Link>
           <Text as="div" size="1" color="gray" truncate>
-            {[formatDate(a.event_date), a.location, a.author_name && `by ${a.author_name}`]
+            {[websiteTitle(a.department), formatDate(a.event_date), a.location, a.author_name && `by ${a.author_name}`]
               .filter(Boolean)
-              .join(" · ") || `/${a.slug}`}
+              .join(" · ")}
           </Text>
           <Flex gap="2" mt="1" wrap="wrap" align="center">
             <Text size="1" color="gray">
@@ -367,6 +372,9 @@ export default function GalleryAlbumsPage() {
       </Flex>
 
       {/* STATS */}
+      {stats && website !== "all" && (
+        <Text as="div" size="1" color="gray" mb="1">Totals for all websites</Text>
+      )}
       {stats && (
         <Grid columns={{ initial: "2", sm: "3", md: "5" }} gap="3" mb="4">
           <StatCard
@@ -406,6 +414,9 @@ export default function GalleryAlbumsPage() {
 
       {/* FILTERS */}
       <Flex gap="3" mb="3" wrap="wrap">
+        <Box style={{ minWidth: 160 }}>
+          <WebsiteSelect allowAll value={website || "all"} onChange={setWebsite} />
+        </Box>
         <TextField.Root
           placeholder="Search albums..."
           value={search}
@@ -475,6 +486,7 @@ export default function GalleryAlbumsPage() {
         onOpenChange={setFormOpen}
         album={editing}
         token={access_token}
+        defaultWebsite={website === "all" ? "" : website || ""}
         onSaved={handleSaved}
       />
 

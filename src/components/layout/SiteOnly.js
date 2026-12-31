@@ -2,8 +2,8 @@
 
 import { usePathname } from "next/navigation";
 
-// Hides the website header, footer, etc. on the login page and admin panel.
+// Hides the website header, footer, etc. on the login page, user dashboard and admin panel.
 export default function SiteOnly({ children }) {
   const pathname = usePathname() || "";
-  return /^\/(admin|login)(\/|$)/.test(pathname) ? null : children;
+  return /^\/(admin|login|dashboard)(\/|$)/.test(pathname) ? null : children;
 }

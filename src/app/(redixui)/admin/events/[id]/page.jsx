@@ -8,8 +8,8 @@ import eventServices from "@/lib/services/eventServices";
 import { useAuth } from "@/context/AuthContext";
 
 export default function Page() {
-  const params = useParams();
-  const slug = decodeURIComponent(params.slug);
+  // By id: two websites can have an event with the same slug
+  const { id } = useParams();
   const { access_token } = useAuth();
   const [eventData, setEventData] = useState(null);
   const [error, setError] = useState("");
@@ -17,7 +17,7 @@ export default function Page() {
   useEffect(() => {
     if (!access_token) return;
     let active = true;
-    eventServices.getAdminEvents({ slug }, access_token).then((res) => {
+    eventServices.getAdminEvents({ id }, access_token).then((res) => {
       if (!active) return;
       const event = res.data?.data?.[0];
       if (res.success && event) setEventData(event);
@@ -26,7 +26,7 @@ export default function Page() {
     return () => {
       active = false;
     };
-  }, [slug, access_token]);
+  }, [id, access_token]);
 
   if (error) {
     return <Text as="p" color="red" align="center" mt="6">{error}</Text>;

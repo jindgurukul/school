@@ -46,7 +46,7 @@ const AdminLayout = ({ children }) => {
 
       // checking user is admin or superadmin
       if (user.role !== 'admin' && user.role !== 'superadmin') {
-        router.replace("/login");
+        router.replace("/dashboard"); // normal users only get the welcome page
         return
       }
     }

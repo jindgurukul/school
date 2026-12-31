@@ -35,6 +35,9 @@ import eventServices from "@/lib/services/eventServices";
 import { useAuth } from "@/context/AuthContext";
 import useAdminAccess from "@/lib/hooks/useAdminAccess";
 import { conf } from "@/lib/conf";
+import { websiteTitle } from "@/lib/constants";
+import useWebsiteFilter from "@/lib/hooks/useWebsiteFilter";
+import WebsiteSelect from "@/components/admin/common/WebsiteSelect";
 import Pagination from "@/components/utils/Pagination";
 
 const LIMIT_OPTIONS = [10, 20, 50, 100];
@@ -56,6 +59,7 @@ export default function AdminEvents() {
   const [loading, setLoading] = useState(true);
 
   // Filters
+  const [website, setWebsite] = useWebsiteFilter();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [dateFilter, setDateFilter] = useState("");
@@ -87,6 +91,7 @@ export default function AdminEvents() {
     setLoading(true);
 
     const filters = { page, limit };
+    if (website !== "all") filters.department = website;
     if (debouncedSearch) filters.search = debouncedSearch;
     if (statusFilter !== "all") filters.status = statusFilter;
     if (dateFilter) filters.start_date = dateFilter;
@@ -120,13 +125,13 @@ export default function AdminEvents() {
   };
 
   useEffect(() => {
-    if (access_token) loadEvents();
-  }, [access_token, page, limit, debouncedSearch, statusFilter, dateFilter]);
+    if (access_token && website) loadEvents();
+  }, [access_token, website, page, limit, debouncedSearch, statusFilter, dateFilter]);
 
   // New filters start from page 1.
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, statusFilter, dateFilter, limit]);
+  }, [website, debouncedSearch, statusFilter, dateFilter, limit]);
 
   const hasFilters = search || statusFilter !== "all" || dateFilter;
 
@@ -172,7 +177,7 @@ export default function AdminEvents() {
     <Flex gap="1" justify="end">
       {can("events-edit") && (
       <IconButton size="1" variant="soft" color="gray" asChild title="Edit">
-        <Link href={`/admin/events/${event.slug}`}>
+        <Link href={`/admin/events/${event.id}`}>
           <Pencil size={14} />
         </Link>
       </IconButton>
@@ -242,6 +247,10 @@ export default function AdminEvents() {
               <Search size={12} />
             </TextField.Slot>
           </TextField.Root>
+        </Box>
+
+        <Box style={{ flex: "1 1 130px", minWidth: 0 }}>
+          <WebsiteSelect allowAll size="1" value={website || "all"} onChange={setWebsite} />
         </Box>
 
         <Box style={{ flex: "1 1 120px", minWidth: 0 }}>
@@ -324,6 +333,7 @@ export default function AdminEvents() {
               <Table.Header>
                 <Table.Row>
                   <Table.ColumnHeaderCell>Event</Table.ColumnHeaderCell>
+                  <Table.ColumnHeaderCell>Website</Table.ColumnHeaderCell>
                   <Table.ColumnHeaderCell style={{ whiteSpace: "nowrap" }}>Start Date</Table.ColumnHeaderCell>
                   <Table.ColumnHeaderCell className="hidden xl:table-cell">Location</Table.ColumnHeaderCell>
                   <Table.ColumnHeaderCell>Status</Table.ColumnHeaderCell>
@@ -358,6 +368,9 @@ export default function AdminEvents() {
                         </Box>
                       </Flex>
                     </Table.RowHeaderCell>
+                    <Table.Cell style={{ whiteSpace: "nowrap" }}>
+                      <Text color="gray">{websiteTitle(event.department)}</Text>
+                    </Table.Cell>
                     <Table.Cell style={{ whiteSpace: "nowrap" }}>
                       <Text color="gray">{event.start_date || "—"}</Text>
                     </Table.Cell>
@@ -411,7 +424,7 @@ export default function AdminEvents() {
                     <Flex align="center" gap="1">
                       <CalendarDays size={12} color="var(--gray-9)" />
                       <Text size="1" color="gray">
-                        {event.start_date || "—"}
+                        {event.start_date || "—"} · {websiteTitle(event.department)}
                       </Text>
                     </Flex>
                     <Flex justify="between" align="center" gap="2">

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Expand, X } from "lucide-react";
 import { gallery, galleryCategories } from "@/data/images";
 import SmartImage from "@/components/ui/SmartImage";
 
@@ -141,6 +141,9 @@ export default function GalleryGrid({ items = gallery, limit, filters = true, la
             onClick={() => setIdx(null)}
           >
             <button onClick={() => setIdx(null)} aria-label="Close" className="absolute right-5 top-5 z-10 grid h-11 w-11 place-items-center rounded-full bg-ivory text-maroon-900"><X className="h-5 w-5" /></button>
+            {list[idx].download && (
+              <a href={list[idx].download} onClick={(e) => e.stopPropagation()} aria-label="Download photo" className="absolute right-20 top-5 z-10 grid h-11 w-11 place-items-center rounded-full bg-ivory text-maroon-900"><Download className="h-5 w-5" /></a>
+            )}
             <button onClick={(e) => { e.stopPropagation(); prev(); }} aria-label="Previous" className="absolute left-3 z-10 grid h-12 w-12 place-items-center rounded-full bg-white/15 text-white hover:bg-gold-500 sm:left-6"><ChevronLeft /></button>
             <button onClick={(e) => { e.stopPropagation(); next(); }} aria-label="Next" className="absolute right-3 z-10 grid h-12 w-12 place-items-center rounded-full bg-white/15 text-white hover:bg-gold-500 sm:right-6"><ChevronRight /></button>
             <motion.figure key={idx} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="flex max-h-full w-full max-w-6xl flex-col items-center" onClick={(e) => e.stopPropagation()}>

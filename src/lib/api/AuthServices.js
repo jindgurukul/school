@@ -47,6 +47,16 @@ const AuthServices = {
   },
 
   // =========================
+  // REGISTER
+  // =========================
+  async register(name, email, password) {
+    const res = await apiRequest("POST", `${conf.apiBaseURL}/auth/register`, { name, email, password });
+    return res.success
+      ? { success: true, code: res.status, data: res.data }
+      : { success: false, code: res.status, error: res.error || "Registration failed" };
+  },
+
+  // =========================
   // SEND OTP
   // =========================
   async sendOTP(email) {

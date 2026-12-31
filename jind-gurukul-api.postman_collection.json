@@ -935,7 +935,7 @@
     },
     {
       "name": "4. Events (public)",
-      "description": "No login.",
+      "description": "No login. Published events of one website: set `websiteDepartment`. Without `department`, the calling website is used, else jindgurukul.",
       "item": [
         {
           "name": "List events",
@@ -943,7 +943,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/v1/events?page=1&limit=10",
+              "raw": "{{baseUrl}}/v1/events?department={{websiteDepartment}}&page=1&limit=10",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -952,6 +952,11 @@
                 "events"
               ],
               "query": [
+                {
+                  "key": "department",
+                  "value": "{{websiteDepartment}}",
+                  "description": "jindgurukul, haridwardps or jindvidyapeeth"
+                },
                 {
                   "key": "page",
                   "value": "1"
@@ -1009,7 +1014,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/v1/events?upcoming=true&page=1&limit=10",
+              "raw": "{{baseUrl}}/v1/events?department={{websiteDepartment}}&upcoming=true&page=1&limit=10",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1018,6 +1023,11 @@
                 "events"
               ],
               "query": [
+                {
+                  "key": "department",
+                  "value": "{{websiteDepartment}}",
+                  "description": "jindgurukul, haridwardps or jindvidyapeeth"
+                },
                 {
                   "key": "upcoming",
                   "value": "true"
@@ -1048,7 +1058,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/v1/events?past=true&page=1&limit=10",
+              "raw": "{{baseUrl}}/v1/events?department={{websiteDepartment}}&past=true&page=1&limit=10",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1057,6 +1067,11 @@
                 "events"
               ],
               "query": [
+                {
+                  "key": "department",
+                  "value": "{{websiteDepartment}}",
+                  "description": "jindgurukul, haridwardps or jindvidyapeeth"
+                },
                 {
                   "key": "past",
                   "value": "true"
@@ -1071,7 +1086,7 @@
                 }
               ]
             },
-            "description": "Known issue: the API currently ignores this filter and returns all published events.",
+            "description": "Events that ended before today, latest first.",
             "auth": {
               "type": "noauth"
             }
@@ -1087,7 +1102,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/v1/events?month=12&year=2026",
+              "raw": "{{baseUrl}}/v1/events?department={{websiteDepartment}}&month=12&year=2026",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1096,6 +1111,11 @@
                 "events"
               ],
               "query": [
+                {
+                  "key": "department",
+                  "value": "{{websiteDepartment}}",
+                  "description": "jindgurukul, haridwardps or jindvidyapeeth"
+                },
                 {
                   "key": "month",
                   "value": "12"
@@ -1107,7 +1127,7 @@
                 }
               ]
             },
-            "description": "Not paginated; other filters are ignored. Known issue: also returns draft and archived events.",
+            "description": "Not paginated; other filters are ignored.",
             "auth": {
               "type": "noauth"
             }
@@ -1121,7 +1141,7 @@
     },
     {
       "name": "5. Gallery (public)",
-      "description": "No login. Only active albums and photos. Run \"Public photos of album\" to save `publicId`.",
+      "description": "No login. Only active albums and photos of one website: set `websiteDepartment`. Without `department`, the calling website is used, else jindgurukul. Run \"Public photos of album\" to save `publicId`.",
       "item": [
         {
           "name": "List albums",
@@ -1129,7 +1149,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/v1/gallery/index?page=1&limit=12",
+              "raw": "{{baseUrl}}/v1/gallery/index?department={{websiteDepartment}}&page=1&limit=12",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1139,6 +1159,11 @@
                 "index"
               ],
               "query": [
+                {
+                  "key": "department",
+                  "value": "{{websiteDepartment}}",
+                  "description": "jindgurukul, haridwardps or jindvidyapeeth"
+                },
                 {
                   "key": "page",
                   "value": "1"
@@ -1210,7 +1235,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/v1/gallery/index?id={{albumId}}&images_page=1&images_limit=40",
+              "raw": "{{baseUrl}}/v1/gallery/index?department={{websiteDepartment}}&id={{albumId}}&images_page=1&images_limit=40",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1220,6 +1245,11 @@
                 "index"
               ],
               "query": [
+                {
+                  "key": "department",
+                  "value": "{{websiteDepartment}}",
+                  "description": "jindgurukul, haridwardps or jindvidyapeeth"
+                },
                 {
                   "key": "id",
                   "value": "{{albumId}}"
@@ -1266,7 +1296,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/v1/gallery/index?slug={{albumSlug}}&images_page=1&images_limit=40",
+              "raw": "{{baseUrl}}/v1/gallery/index?department={{websiteDepartment}}&slug={{albumSlug}}&images_page=1&images_limit=40",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1276,6 +1306,11 @@
                 "index"
               ],
               "query": [
+                {
+                  "key": "department",
+                  "value": "{{websiteDepartment}}",
+                  "description": "jindgurukul, haridwardps or jindvidyapeeth"
+                },
                 {
                   "key": "slug",
                   "value": "{{albumSlug}}"
@@ -1312,7 +1347,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/v1/gallery/images?album={{albumId}}&page=1&limit=40",
+              "raw": "{{baseUrl}}/v1/gallery/images?department={{websiteDepartment}}&album={{albumId}}&page=1&limit=40",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1322,6 +1357,11 @@
                 "images"
               ],
               "query": [
+                {
+                  "key": "department",
+                  "value": "{{websiteDepartment}}",
+                  "description": "jindgurukul, haridwardps or jindvidyapeeth"
+                },
                 {
                   "key": "album",
                   "value": "{{albumId}}",
@@ -1387,7 +1427,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/v1/gallery/images?id={{publicId}}",
+              "raw": "{{baseUrl}}/v1/gallery/images?department={{websiteDepartment}}&id={{publicId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1397,6 +1437,11 @@
                 "images"
               ],
               "query": [
+                {
+                  "key": "department",
+                  "value": "{{websiteDepartment}}",
+                  "description": "jindgurukul, haridwardps or jindvidyapeeth"
+                },
                 {
                   "key": "id",
                   "value": "{{publicId}}",
@@ -1633,6 +1678,12 @@
               ],
               "query": [
                 {
+                  "key": "department",
+                  "value": "{{websiteDepartment}}",
+                  "disabled": true,
+                  "description": "Without it: all websites"
+                },
+                {
                   "key": "page",
                   "value": "1"
                 },
@@ -1773,7 +1824,7 @@
                 "events"
               ]
             },
-            "description": "Access key: `events-create`. Required: title, slug, start_date, end_date. 409 if the slug exists. Saves `eventId`.",
+            "description": "Access key: `events-create`. Required: department (the website), title, slug, start_date, end_date. 409 if that website already has the slug. Saves `eventId`.",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -1786,7 +1837,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Gita Jayanti 2026\",\n  \"slug\": \"gita-jayanti-2026\",\n  \"excerpt\": \"Short summary\",\n  \"description\": \"<p>Full description</p>\",\n  \"cover_image_url\": \"{{coverImage}}\",\n  \"image_alt_text\": \"Gita Jayanti\",\n  \"start_date\": \"2026-12-20\",\n  \"start_time\": \"09:00:00\",\n  \"end_date\": \"2026-12-21\",\n  \"end_time\": \"18:00:00\",\n  \"location_name\": \"Jind Gurukul\",\n  \"location_address\": \"Jind, Haryana\",\n  \"location_map_url\": \"https://maps.google.com/\",\n  \"meta_title\": \"Gita Jayanti 2026\",\n  \"meta_description\": \"Gita Jayanti at Jind Gurukul\",\n  \"meta_keywords\": \"gita, jayanti\",\n  \"canonical_url\": \"\",\n  \"status\": \"draft\"\n}",
+              "raw": "{\n  \"department\": \"{{websiteDepartment}}\",\n  \"title\": \"Gita Jayanti 2026\",\n  \"slug\": \"gita-jayanti-2026\",\n  \"excerpt\": \"Short summary\",\n  \"description\": \"<p>Full description</p>\",\n  \"cover_image_url\": \"{{coverImage}}\",\n  \"image_alt_text\": \"Gita Jayanti\",\n  \"start_date\": \"2026-12-20\",\n  \"start_time\": \"09:00:00\",\n  \"end_date\": \"2026-12-21\",\n  \"end_time\": \"18:00:00\",\n  \"location_name\": \"Jind Gurukul\",\n  \"location_address\": \"Jind, Haryana\",\n  \"location_map_url\": \"https://maps.google.com/\",\n  \"meta_title\": \"Gita Jayanti 2026\",\n  \"meta_description\": \"Gita Jayanti at Jind Gurukul\",\n  \"meta_keywords\": \"gita, jayanti\",\n  \"canonical_url\": \"\",\n  \"status\": \"draft\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1832,7 +1883,7 @@
                 "events"
               ]
             },
-            "description": "Access key: `events-edit`. Send only the fields to change.",
+            "description": "Access key: `events-edit`. Send only the fields to change. `department` moves the event to another website.",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -1912,6 +1963,46 @@
       "description": "Superadmin, or admin with access key `gallery`. Cover, reorder and sort need a photo: run \"9\" > Upload photos first.",
       "item": [
         {
+          "name": "List websites",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/gallery/index?action=departments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "gallery",
+                "index"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "departments"
+                }
+              ]
+            },
+            "description": "The websites to choose from when creating an album.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
           "name": "List all albums",
           "request": {
             "method": "GET",
@@ -1928,6 +2019,12 @@
                 "index"
               ],
               "query": [
+                {
+                  "key": "department",
+                  "value": "{{websiteDepartment}}",
+                  "disabled": true,
+                  "description": "Without it: all websites"
+                },
                 {
                   "key": "page",
                   "value": "1"
@@ -2059,7 +2156,7 @@
                 "index"
               ]
             },
-            "description": "Only `title` is required. `slug` and `sort_order` are optional. Saves `albumId` and `albumSlug`.",
+            "description": "`department` (the website) and `title` are required. `slug` and `sort_order` are optional. Saves `albumId` and `albumSlug`.",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -2072,7 +2169,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Gita Jayanti 2026\",\n  \"description\": \"Photos of the celebration\",\n  \"location\": \"Jind\",\n  \"event_date\": \"2026-12-20\",\n  \"is_featured\": false,\n  \"allow_download\": true,\n  \"show_on_website\": true,\n  \"show_on_app\": true,\n  \"status\": \"active\"\n}",
+              "raw": "{\n  \"department\": \"{{websiteDepartment}}\",\n  \"title\": \"Gita Jayanti 2026\",\n  \"description\": \"Photos of the celebration\",\n  \"location\": \"Jind\",\n  \"event_date\": \"2026-12-20\",\n  \"is_featured\": false,\n  \"allow_download\": true,\n  \"show_on_website\": true,\n  \"show_on_app\": true,\n  \"status\": \"active\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2189,7 +2286,7 @@
                 "index"
               ]
             },
-            "description": "Send only the fields to change.",
+            "description": "Send only the fields to change. `department` moves the album to another website.",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -2553,6 +2650,11 @@
                 "images"
               ],
               "query": [
+                {
+                  "key": "department",
+                  "value": "{{websiteDepartment}}",
+                  "disabled": true
+                },
                 {
                   "key": "album_id",
                   "value": "{{albumId}}"
@@ -3514,6 +3616,10 @@
     {
       "key": "department",
       "value": "jind-gurukul"
+    },
+    {
+      "key": "websiteDepartment",
+      "value": "jindgurukul"
     },
     {
       "key": "enquiryId",

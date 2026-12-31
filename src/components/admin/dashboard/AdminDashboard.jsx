@@ -14,7 +14,7 @@ import {
 } from "react-icons/lu";
 import { useAuth } from "@/context/AuthContext";
 import useAdminAccess from "@/lib/hooks/useAdminAccess";
-import { DEPARTMENTS } from "@/lib/constants";
+import { DEPARTMENTS, websiteTitle } from "@/lib/constants";
 import enquiriesServices from "@/lib/services/enquiriesServices";
 import eventServices from "@/lib/services/eventServices";
 import galleryServices, { formatBytes, formatDate } from "@/lib/services/galleryServices";
@@ -154,7 +154,7 @@ export default function AdminDashboard() {
           />
         ))}
         {can("events-view") && (
-          <StatCard icon={LuCalendarDays} label="Events" href="/admin/events" state={events} value={events?.count} sub="All statuses" />
+          <StatCard icon={LuCalendarDays} label="Events" href="/admin/events" state={events} value={events?.count} sub="All websites" />
         )}
         {can("gallery") && (
           <StatCard
@@ -204,7 +204,10 @@ export default function AdminDashboard() {
               <Table.Body>
                 {events?.rows.map((ev) => (
                   <Table.Row key={ev.id} align="center">
-                    <Table.RowHeaderCell>{ev.title}</Table.RowHeaderCell>
+                    <Table.RowHeaderCell>
+                      <Text as="div" weight="medium">{ev.title}</Text>
+                      <Text as="div" size="1" color="gray">{websiteTitle(ev.department)}</Text>
+                    </Table.RowHeaderCell>
                     <Table.Cell style={{ whiteSpace: "nowrap" }}>
                       <Text size="1" color="gray">{formatDate(ev.start_date)}</Text>
                     </Table.Cell>

@@ -8,6 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 
 const SUBMIT_LABEL = {
   login: "Login",
+  register: "Create account",
   forgot: "Send reset code",
   reset: "Reset password",
   verify: "Verify email",
@@ -20,11 +21,13 @@ const Field = ({ label, children }) => (
   </label>
 );
 
-// Modes: login → (verify, when the email is unverified) and forgot → reset
+// Modes: login → (verify, when the email is unverified), register → verify,
+// and forgot → reset
 export default function AuthForm() {
-  const { login, sendOTP, verifyOTP, forgotPassword, updatePassword } = useAuth();
+  const { login, register, sendOTP, verifyOTP, forgotPassword, updatePassword } = useAuth();
 
   const [mode, setMode] = useState("login");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
@@ -36,22 +39,30 @@ export default function AuthForm() {
     setMode(next);
     setError("");
     setOtp("");
-    // The login password is kept while verifying, to log in right after
+    // The password is kept while verifying, to log in right after
     if (next !== "verify") setPassword("");
+  };
+
+  const sendVerifyCode = async (message) => {
+    const sent = await sendOTP(email.trim());
+    switchMode("verify");
+    if (sent.success) toast.success(message);
+    else setError(sent.error);
   };
 
   const actions = {
     async login() {
       const res = await login(email.trim(), password);
       if (res.success) return; // LoginPageLayout redirects
-      if (res.code === 403) {
-        const sent = await sendOTP(email.trim());
-        switchMode("verify");
-        if (sent.success) toast.success("Your email is not verified. We sent you a code.");
-        else setError(sent.error);
-        return;
-      }
+      if (res.code === 403) return sendVerifyCode("Your email is not verified. We sent you a code.");
       setError(res.error);
+    },
+    async register() {
+      if (!name.trim()) return setError("Please enter your name.");
+      if (password.length < 6) return setError("Password must be at least 6 characters.");
+      const res = await register(name.trim(), email.trim(), password);
+      if (!res.success) return setError(res.error);
+      await sendVerifyCode("Account created. We sent a code to your email.");
     },
     async verify() {
       const res = await verifyOTP(email.trim(), otp.trim());
@@ -82,8 +93,15 @@ export default function AuthForm() {
     setBusy(false);
   };
 
+  const resend = async () => {
+    setError("");
+    setBusy(true);
+    await sendVerifyCode("We sent you a new code.");
+    setBusy(false);
+  };
+
   const needsOtp = mode === "verify" || mode === "reset";
-  const needsPassword = mode === "login" || mode === "reset";
+  const needsPassword = mode !== "forgot" && mode !== "verify";
 
   return (
     <form onSubmit={submit}>
@@ -92,6 +110,12 @@ export default function AuthForm() {
           <Callout.Root color="red" size="1" role="alert">
             <Callout.Text>{error}</Callout.Text>
           </Callout.Root>
+        )}
+
+        {mode === "register" && (
+          <Field label="Name">
+            <TextField.Root required maxLength={100} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+          </Field>
         )}
 
         <Field label="Email">
@@ -122,7 +146,7 @@ export default function AuthForm() {
             <TextField.Root
               type={showPassword ? "text" : "password"}
               required
-              autoComplete={mode === "reset" ? "new-password" : "current-password"}
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             >
@@ -144,15 +168,27 @@ export default function AuthForm() {
 
         <Button type="submit" size="3" loading={busy}>{SUBMIT_LABEL[mode]}</Button>
 
-        <Button
-          type="button"
-          variant="ghost"
-          size="2"
-          disabled={busy}
-          onClick={() => switchMode(mode === "login" ? "forgot" : "login")}
-        >
-          {mode === "login" ? "Forgot password?" : "Back to login"}
-        </Button>
+        <Flex justify="center" gap="5" wrap="wrap">
+          {mode === "login" && (
+            <Button type="button" variant="ghost" size="2" disabled={busy} onClick={() => switchMode("register")}>
+              Create an account
+            </Button>
+          )}
+          {mode === "verify" && (
+            <Button type="button" variant="ghost" size="2" disabled={busy} onClick={resend}>
+              Resend code
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="ghost"
+            size="2"
+            disabled={busy}
+            onClick={() => switchMode(mode === "login" ? "forgot" : "login")}
+          >
+            {mode === "login" ? "Forgot password?" : "Back to login"}
+          </Button>
+        </Flex>
       </Flex>
     </form>
   );

@@ -4,18 +4,18 @@ import React, { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Box, Button, Flex, Spinner, Text } from "@radix-ui/themes";
+import { Box, Flex, Spinner, Text } from "@radix-ui/themes";
 import { useAuth } from "@/context/AuthContext";
+import { homePath } from "@/lib/homePath";
 import AuthForm from "./AuthForm";
 
 export default function LoginPageLayout() {
-  const { user, isAuthenticated, initializing, logout } = useAuth();
+  const { user, initializing } = useAuth();
   const router = useRouter();
-  const isAdmin = user?.role === "admin" || user?.role === "superadmin";
 
   useEffect(() => {
-    if (!initializing && isAdmin) router.replace("/admin");
-  }, [initializing, isAdmin, router]);
+    if (!initializing && user) router.replace(homePath(user));
+  }, [initializing, user, router]);
 
   return (
     <Flex align="center" justify="center" p="4" className="login-page">
@@ -25,20 +25,12 @@ export default function LoginPageLayout() {
           <Image src="/images/logo/gurukul-logo.webp" alt="" width={64} height={64} />
           <Box style={{ textAlign: "center" }}>
             <Text as="div" size="4" weight="bold">Gurukul Vidyapeeth, Jind</Text>
-            <Text as="div" size="2" weight="medium">Admin Panel</Text>
+            <Text as="div" size="2" weight="medium">Login or create an account</Text>
           </Box>
         </Flex>
 
-        {initializing || isAdmin ? (
+        {initializing || user ? (
           <Flex justify="center" py="5"><Spinner size="3" /></Flex>
-        ) : isAuthenticated ? (
-          <Flex direction="column" gap="3">
-            <Text size="2">
-              You are logged in as <strong>{user.email}</strong>, but this account has no admin access.
-              Ask a super admin to give you access.
-            </Text>
-            <Button color="red" variant="soft" onClick={logout}>Logout</Button>
-          </Flex>
         ) : (
           <AuthForm />
         )}

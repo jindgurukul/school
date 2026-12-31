@@ -25,6 +25,7 @@ const AuthContext = createContext({
   initializing: true,
 
   login: () => {},
+  register: () => {},
   logout: () => {},
   sendOTP: () => {},
   verifyOTP: () => {},
@@ -92,6 +93,19 @@ export const AuthProvider = ({ children }) => {
         code: result.code,
         user: data.user,
       };
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // =========================
+  // REGISTER (the email must then be verified before login)
+  // =========================
+
+  const register = useCallback(async (name, email, password) => {
+    setLoading(true);
+    try {
+      return await AuthServices.register(name, email, password);
     } finally {
       setLoading(false);
     }
@@ -235,6 +249,7 @@ export const AuthProvider = ({ children }) => {
     loading,
     initializing,
     login,
+    register,
     logout,
     sendOTP,
     verifyOTP,

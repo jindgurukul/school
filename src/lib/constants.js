@@ -9,3 +9,14 @@ export const DEPARTMENTS = [
 
 // The department this website's own enquiry form posts to
 export const SITE_DEPARTMENT = "jind-gurukul";
+
+// Websites with their own events and gallery. The keys are fixed by the API
+// (src/departments.php) and differ from the enquiry DEPARTMENTS keys above.
+export const WEBSITES = [
+  { key: "jindgurukul", title: "Jind Gurukul" },
+  { key: "jindvidyapeeth", title: "Jind Vidyapeeth" },
+  { key: "haridwardps", title: "Haridwar DPS" },
+];
+
+export const isWebsite = (key) => WEBSITES.some((w) => w.key === key);
+export const websiteTitle = (key) => WEBSITES.find((w) => w.key === key)?.title || key || "—";
