@@ -3,6 +3,7 @@ import { ChevronsRight, Mail, MapPin, Phone } from "lucide-react";
 import Logo from "./Logo";
 import { activeSocial, primaryContact, quickLinks, school } from "@/data/site";
 import { socialIconMap, WhatsappIcon } from "@/components/ui/SocialIcons";
+import SchoolName from "@/components/ui/SchoolName";
 import EnquiryButton from "@/components/sections/EnquiryButton";
 
 export default function Footer() {
@@ -30,7 +31,7 @@ export default function Footer() {
         <div className="lg:col-span-2">
           <Logo light />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-peach/80">
-            {school.fullName} — run by {school.society}. Affiliated to {school.board} (Affiliation No. {school.affiliationNo}, School Code {school.schoolCode}).
+            <SchoolName light /> — run by {school.society}. Affiliated to {school.board} (Affiliation No. {school.affiliationNo}, School Code {school.schoolCode}).
           </p>
           <p className="mt-3 font-hindi text-xl text-gold-400">&ldquo;{school.motto}&rdquo;</p>
           {activeSocial.length > 0 && (
@@ -69,7 +70,7 @@ export default function Footer() {
 
       <div className="border-t border-gold-500/60 bg-maroon-950">
         <div className="container-x flex flex-col items-center justify-between gap-3 py-6 text-center text-sm text-peach md:flex-row">
-          <p>© {school.fullName}. All Rights Reserved.</p>
+          <p>© <SchoolName light />. All Rights Reserved.</p>
           <p>Run by {school.society}</p>
         </div>
       </div>

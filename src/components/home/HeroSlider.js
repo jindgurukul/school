@@ -23,9 +23,10 @@ const slides = [
     bg: photo("smart-classroom"),
     image: photo("havan-2"),
     icon: Flame,
-    eyebrow: "Shri Lajja Ram Bashesar Dass",
+    eyebrow: `CBSE Affiliated • ${school.place}`,
     title: (
       <>
+        <span className="mb-2 block text-[1.45rem] leading-tight text-gold-400 sm:text-4xl xl:text-[2.75rem]">{school.trustName}</span>
         Gurukul <em className="font-medium text-gold-400">Vidyapeeth</em>, Jind
       </>
     ),

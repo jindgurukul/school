@@ -5,6 +5,7 @@
 
 export const school = {
   name: "Gurukul Vidyapeeth",
+  trustName: "Shri Lajja Ram Bashesar Dass",
   fullName: "Shri Lajja Ram Bashesar Dass Gurukul Vidyapeeth",
   place: "Jind",
   society: "Shri Lajja Ram Shiksha Sansthan",
@@ -34,21 +35,16 @@ export const primaryContact = {
   email: "jindgurukul@gmail.com",
 };
 
-// The principal's name is not shown on the site (school's request); it is kept
-// only for the CBSE Mandatory Public Disclosure, where it is required.
-// No photo yet — the school logo is shown in its place.
 export const principal = {
   role: "Principal",
-  name: "",
-  disclosureName: "Seema Vats",
+  name: "Seema Vats",
   qualification: "M.A., B.Ed.",
   experience: [
     { value: 10, label: "Years Administrative Experience" },
     { value: 8, label: "Years Teaching Experience" },
   ],
-  image: "logo",
-  portrait: "logo",
-  contain: true,
+  image: "/images/people/principal.webp",
+  portrait: "/images/people/principal.webp",
   messageTitle: "प्रधानाचार्य का संदेश",
   message: [
     { verse: ["“शिक्षा का उद्देश्य केवल ज्ञान प्रदान करना नहीं, बल्कि प्रत्येक बच्चे की अंतर्निहित प्रतिभा को पहचानकर उसे जीवन की ऊँचाइयों तक पहुँचने के लिए सक्षम बनाना है।”"] },
@@ -401,7 +397,7 @@ export const navigation = [
       { label: "Mandatory Disclosure", href: "/mandatory-disclosure" },
       { label: "Downloads", href: "/downloads" },
       { label: "Career With Us", href: "/careers" },
-      { label: "Parent Login", href: "/parent-login" },
+      { label: "Login", href: "/login" },
     ],
   },
   { label: "Contact", href: "/contact" },

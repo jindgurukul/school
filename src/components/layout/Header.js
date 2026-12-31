@@ -14,7 +14,7 @@ const topLinks = [
   { label: "CBSE Affiliation No. 530999", href: "/mandatory-disclosure" },
   { label: "Mandatory Disclosure", href: "/mandatory-disclosure" },
   { label: "Fee Structure 2027-28", href: "/admission#fees" },
-  { label: "Parent Login", href: "/parent-login" },
+  { label: "Login", href: "/login" },
 ];
 
 /* Row 0 — slim utility bar (desktop only). */
@@ -208,7 +208,7 @@ function MobileNav({ open, onClose }) {
               </button>
               <div className="grid grid-cols-2 gap-2 text-[12px] font-semibold uppercase tracking-wider">
                 <Link href="/mandatory-disclosure" onClick={onClose} className="bg-maroon-900 py-3 text-center text-white">Disclosure</Link>
-                <Link href="/parent-login" onClick={onClose} className="border border-maroon-900 py-3 text-center text-maroon-900">Parent Login</Link>
+                <Link href="/login" onClick={onClose} className="border border-maroon-900 py-3 text-center text-maroon-900">Login</Link>
               </div>
             </div>
           </motion.aside>

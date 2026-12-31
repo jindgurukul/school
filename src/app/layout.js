@@ -1,9 +1,11 @@
+import { Suspense } from "react";
 import { Inter, Montserrat, Playfair_Display, Tiro_Devanagari_Hindi } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import FloatingActions from "@/components/layout/FloatingActions";
 import EnquiryModal from "@/components/layout/EnquiryModal";
+import SiteOnly from "@/components/layout/SiteOnly";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"], weight: ["500", "600", "700", "800", "900"] });
@@ -12,8 +14,8 @@ const hindi = Tiro_Devanagari_Hindi({ variable: "--font-tiro", subsets: ["devana
 
 export const metadata = {
   title: {
-    default: "Gurukul Vidyapeeth, Jind | CBSE Senior Secondary School",
-    template: "%s | Gurukul Vidyapeeth, Jind",
+    default: "Shri Lajja Ram Bashesar Dass Gurukul Vidyapeeth, Jind | CBSE Senior Secondary School",
+    template: "%s | Shri Lajja Ram Bashesar Dass Gurukul Vidyapeeth, Jind",
   },
   description:
     "Shri Lajja Ram Bashesar Dass Gurukul Vidyapeeth, Gohana Road, Pandu Pindara, Jind — CBSE affiliated (No. 530999) school from Nursery to Class XII in Hindi & English medium. संस्कारमय जीवन पर आधारित आधुनिक शिक्षा केन्द्र. Admissions open 2027-28.",
@@ -32,11 +34,17 @@ export default function RootLayout({ children }) {
       className={`${inter.variable} ${montserrat.variable} ${playfair.variable} ${hindi.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <Header />
+        <Suspense fallback={null}>
+          <SiteOnly><Header /></SiteOnly>
+        </Suspense>
         <main className="flex-1">{children}</main>
-        <Footer />
-        <FloatingActions />
-        <EnquiryModal />
+        <Suspense fallback={null}>
+          <SiteOnly>
+            <Footer />
+            <FloatingActions />
+            <EnquiryModal />
+          </SiteOnly>
+        </Suspense>
       </body>
     </html>
   );

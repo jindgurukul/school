@@ -1,4 +1,5 @@
 import Reveal from "./Reveal";
+import SchoolName from "./SchoolName";
 
 // Classic ornament: hairline – diamond – hairline.
 export function Ornament({ light = false, align = "center" }) {
@@ -27,7 +28,7 @@ export default function SectionHeading({ eyebrow, title, highlight, text, light 
       <div className="mt-5">
         <Ornament light={light} align={align} />
       </div>
-      {text && <p className={`mt-5 text-base leading-relaxed sm:text-[17px] ${light ? "text-white/70" : "text-muted"}`}>{text}</p>}
+      {text && <p className={`mt-5 text-base leading-relaxed sm:text-[17px] ${light ? "text-white/70" : "text-muted"}`}><SchoolName light={light}>{text}</SchoolName></p>}
     </Reveal>
   );
 }

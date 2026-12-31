@@ -2,6 +2,7 @@ import { CheckCircle2, ArrowRight } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import SmartImage from "@/components/ui/SmartImage";
 import Button from "@/components/ui/Button";
+import SchoolName from "@/components/ui/SchoolName";
 import { Ornament } from "@/components/ui/SectionHeading";
 import { features, school, welcome } from "@/data/site";
 
@@ -38,13 +39,15 @@ export default function Welcome() {
           <Reveal>
             <span className="font-hindi text-lg text-gold-500">{school.taglineHi}</span>
             <h2 className="mt-3 text-4xl font-semibold leading-tight text-maroon-900 sm:text-5xl">
-              Welcome to <span className="text-gradient">Gurukul Vidyapeeth</span>
+              Welcome to{" "}
+              <span className="block text-2xl font-bold text-saffron-700 sm:text-4xl">{school.trustName}</span>
+              <span className="text-gradient">Gurukul Vidyapeeth</span>
             </h2>
             <div className="mt-5"><Ornament align="left" /></div>
           </Reveal>
           {welcome.text.map((p, i) => (
             <Reveal key={i} delay={0.1 + i * 0.1}>
-              <p className="mt-5 leading-8 text-muted">{p}</p>
+              <p className="mt-5 leading-8 text-muted"><SchoolName>{p}</SchoolName></p>
             </Reveal>
           ))}
           <Reveal delay={0.3}>

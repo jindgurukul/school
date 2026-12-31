@@ -1,6 +1,7 @@
 import { Award, GraduationCap, Landmark } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import SmartImage from "@/components/ui/SmartImage";
+import SchoolName from "@/components/ui/SchoolName";
 import { chairman, principal, school, viceChairman } from "@/data/site";
 
 function Card({ image, icon: I, role, name, nameHi, lines, delay, variant, contain }) {
@@ -15,7 +16,7 @@ function Card({ image, icon: I, role, name, nameHi, lines, delay, variant, conta
           {nameHi && <p className="mt-3 font-hindi text-xl text-saffron-600">{nameHi}</p>}
           {name && <h3 className="mt-2 text-xl font-semibold text-maroon-900">{name}</h3>}
           <ul className="mt-3 space-y-1 text-sm leading-6 text-muted">
-            {lines.map((l) => <li key={l}>{l}</li>)}
+            {lines.map((l) => <li key={l}><SchoolName>{l}</SchoolName></li>)}
           </ul>
         </div>
       </div>

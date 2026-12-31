@@ -1,5 +1,6 @@
 import { Download, ExternalLink, FileText } from "lucide-react";
 import PageHero from "@/components/ui/PageHero";
+import SchoolName from "@/components/ui/SchoolName";
 import Reveal from "@/components/ui/Reveal";
 import { boardResults, documents, feeStructure, infrastructure, primaryContact, principal, school, staff } from "@/data/site";
 import { images } from "@/data/images";
@@ -88,11 +89,11 @@ export default function MandatoryDisclosurePage() {
             <Table
               head={["Sl. No.", "Information", "Details"]}
               rows={[
-                [1, "Name of the School", school.fullName],
+                [1, "Name of the School", <SchoolName key="n" />],
                 [2, "Affiliation No. (if applicable)", school.affiliationNo],
                 [3, "School Code (if applicable)", school.schoolCode],
                 [4, "Complete Address with Pin Code", school.address],
-                [5, "Principal Name & Qualification", `${principal.disclosureName} — ${principal.qualification}`],
+                [5, "Principal Name & Qualification", `${principal.name} — ${principal.qualification}`],
                 [6, "School Email ID", <a key="m" href={`mailto:${primaryContact.email}`} className="text-saffron-600 hover:underline">{primaryContact.email}</a>],
                 [7, "Contact Details (Landline/Mobile)", <a key="t" href={`tel:${primaryContact.tel}`} className="text-saffron-600 hover:underline">{primaryContact.phone}</a>],
               ]}

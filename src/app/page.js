@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import HeroSlider from "@/components/home/HeroSlider";
 import AwardsStrip from "@/components/home/AwardsStrip";
 import Welcome from "@/components/home/Welcome";
+import KeyPeople from "@/components/home/KeyPeople";
 import CampusLife from "@/components/home/CampusLife";
 import LeaderMessage from "@/components/sections/LeaderMessage";
 import { chairman } from "@/data/site";
@@ -26,6 +27,7 @@ export default function Home() {
       <AwardsStrip />
       <Welcome />
       <LeaderMessage person={chairman} id="chairman" eyebrow="From the Chairman's Desk" />
+      <KeyPeople />
       <CampusLife />
 
       {/* Board results */}

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import Reveal from "./Reveal";
 import SmartImage from "./SmartImage";
+import SchoolName from "./SchoolName";
 import { Ornament } from "./SectionHeading";
+import { school } from "@/data/site";
 
 const positions = { center: "object-center", top: "object-top", bottom: "object-bottom" };
 
@@ -32,11 +34,12 @@ export default function PageHero({ title, highlight, subtitle, crumbs = [], imag
               </span>
             ))}
           </nav>
+          <p className="mb-3 font-display text-xl font-bold text-gold-400 drop-shadow-lg sm:text-2xl lg:text-3xl">{school.trustName}</p>
           <h1 className="mx-auto max-w-4xl text-4xl font-semibold leading-tight drop-shadow-lg sm:text-5xl lg:text-6xl">
             {title} {highlight && <span className="text-gradient-light">{highlight}</span>}
           </h1>
           <div className="mt-6"><Ornament light /></div>
-          {subtitle && <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">{subtitle}</p>}
+          {subtitle && <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg"><SchoolName light>{subtitle}</SchoolName></p>}
         </Reveal>
       </div>
       <div className="relative h-1 bg-gold-500" />

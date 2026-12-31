@@ -123,6 +123,17 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 500;
 }
 
+/* "Shri Lajja Ram Bashesar Dass" inside running text (see SchoolName.js). */
+@utility name-highlight {
+  color: var(--color-saffron-700);
+  font-weight: 700;
+}
+
+@utility name-highlight-light {
+  color: var(--color-gold-400);
+  font-weight: 700;
+}
+
 /* Dark band: solid maroon with a faint diagonal hairline texture. */
 @utility bg-mesh {
   background-color: var(--color-maroon-900);

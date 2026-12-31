@@ -1,5 +1,6 @@
 import { CalendarCheck, ClipboardList, FileCheck2, MessagesSquare, Phone, School, Sparkles, FileText, Mail, MapPin } from "lucide-react";
 import PageHero from "@/components/ui/PageHero";
+import SchoolName from "@/components/ui/SchoolName";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import SmartImage from "@/components/ui/SmartImage";
@@ -123,7 +124,7 @@ export default function AdmissionPage() {
           </Reveal>
           <Reveal delay={0.1} className="rounded-2xl bg-mesh p-8 text-white shadow-xl">
             <h3 className="text-2xl font-semibold">Admission Office</h3>
-            <p className="mt-1 text-sm text-white/70">{school.fullName}</p>
+            <p className="mt-1 text-sm text-white/70"><SchoolName light /></p>
             <ul className="mt-6 space-y-4 text-sm">
               <li className="flex gap-3 rounded-2xl glass p-4"><MapPin className="mt-0.5 h-5 w-5 shrink-0 text-gold-400" /> {school.address}</li>
               <li className="flex items-center gap-3 rounded-2xl glass p-4">

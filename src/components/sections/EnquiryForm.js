@@ -5,20 +5,26 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { primaryContact } from "@/data/site";
 import { WhatsappIcon } from "@/components/ui/SocialIcons";
+import { SITE_DEPARTMENT } from "@/lib/constants";
+import enquiriesServices from "@/lib/services/enquiriesServices";
 
-const classes = ["Nursery", "LKG", "UKG", ...Array.from({ length: 10 }, (_, i) => `Class ${i + 1}`), "Class 11", "Class 11 (Science)", "Class 12", "Class 12 (Science)"];
-const mediums = ["Hindi Medium", "English Medium"];
+const types = [
+  { value: "admission", label: "Admission" },
+  { value: "general", label: "General" },
+  { value: "other", label: "Other" },
+];
 
-const initial = { student: "", parent: "", phone: "", email: "", medium: "", grade: "", message: "" };
+// Same fields as the enquiry API
+const initial = { name: "", email: "", phone: "", type: "admission", subject: "", message: "" };
+
+const phoneDigits = (phone) => phone.replace(/\D/g, "").slice(-10);
 
 function validate(v) {
   const e = {};
-  if (v.student.trim().length < 2) e.student = "Please enter the student's name";
-  if (v.parent.trim().length < 2) e.parent = "Please enter the parent's name";
-  if (!/^[6-9]\d{9}$/.test(v.phone.replace(/\D/g, "").slice(-10))) e.phone = "Enter a valid 10-digit mobile number";
-  if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) e.email = "Enter a valid email address";
-  if (!v.medium) e.medium = "Please choose a medium";
-  if (!v.grade) e.grade = "Please choose a class";
+  if (v.name.trim().length < 2) e.name = "Please enter your name";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) e.email = "Enter a valid email address";
+  if (!/^[6-9]\d{9}$/.test(phoneDigits(v.phone))) e.phone = "Enter a valid 10-digit mobile number";
+  if (!v.message.trim()) e.message = "Please enter your message";
   return e;
 }
 
@@ -38,22 +44,24 @@ export default function EnquiryForm({ compact = false, onDone }) {
     setErrors(found);
     if (Object.keys(found).length) return;
     setStatus("sending");
-    try {
-      const res = await fetch("/api/enquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
-      if (!res.ok) throw new Error("Request failed");
-      setStatus("done");
-      onDone?.();
-    } catch {
+    const res = await enquiriesServices.submitEnquiry(SITE_DEPARTMENT, {
+      name: values.name.trim(),
+      email: values.email.trim(),
+      phone: phoneDigits(values.phone),
+      type: values.type,
+      subject: values.subject.trim(),
+      message: values.message.trim(),
+    });
+    if (!res.success) {
       setStatus("error");
+      return;
     }
+    setStatus("done");
+    onDone?.();
   }
 
   const whatsappText = encodeURIComponent(
-    `Admission Enquiry\nStudent: ${values.student}\nParent: ${values.parent}\nPhone: ${values.phone}\nMedium: ${values.medium}\nClass: ${values.grade}\n${values.message}`
+    `Enquiry\nName: ${values.name}\nPhone: ${values.phone}\nEmail: ${values.email}\nType: ${values.type}\nSubject: ${values.subject}\n${values.message}`
   );
 
   const field = (k) =>
@@ -74,9 +82,9 @@ export default function EnquiryForm({ compact = false, onDone }) {
           className="flex flex-col items-center rounded-2xl bg-leaf-100 p-8 text-center"
         >
           <CheckCircle2 className="h-16 w-16 text-leaf-500" />
-          <h4 className="mt-4 text-xl font-bold text-maroon-900">Thank you, {values.parent.split(" ")[0]}!</h4>
+          <h4 className="mt-4 text-xl font-bold text-maroon-900">Thank you, {values.name.trim().split(" ")[0]}!</h4>
           <p className="mt-2 text-sm text-muted">
-            Your enquiry for <b>{values.student}</b> ({values.grade}) has been received. Our admission team will contact you shortly.
+            Your enquiry has been received. Our team will contact you shortly.
           </p>
           <a
             href={`https://wa.me/${primaryContact.whatsapp}?text=${whatsappText}`}
@@ -90,45 +98,29 @@ export default function EnquiryForm({ compact = false, onDone }) {
       ) : (
         <motion.form key="form" onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2" exit={{ opacity: 0 }}>
           <div>
-            <input className={field("student")} placeholder="Student's Name *" value={values.student} onChange={set("student")} aria-label="Student's name" />
-            {err("student")}
+            <input className={field("name")} placeholder="Name *" autoComplete="name" maxLength={100} value={values.name} onChange={set("name")} aria-label="Name" />
+            {err("name")}
           </div>
           <div>
-            <input className={field("parent")} placeholder="Parent's Name *" value={values.parent} onChange={set("parent")} aria-label="Parent's name" />
-            {err("parent")}
-          </div>
-          <div>
-            <input className={field("phone")} placeholder="Mobile Number *" inputMode="tel" maxLength={14} value={values.phone} onChange={set("phone")} aria-label="Mobile number" />
-            {err("phone")}
-          </div>
-          <div>
-            <input className={field("email")} placeholder="Email (optional)" type="email" value={values.email} onChange={set("email")} aria-label="Email" />
+            <input className={field("email")} placeholder="Email *" type="email" autoComplete="email" maxLength={100} value={values.email} onChange={set("email")} aria-label="Email" />
             {err("email")}
           </div>
           <div>
-            <select className={field("medium")} value={values.medium} onChange={set("medium")} aria-label="Medium">
-              <option value="">Select Medium *</option>
-              {mediums.map((c) => <option key={c}>{c}</option>)}
-            </select>
-            {err("medium")}
+            <input className={field("phone")} placeholder="Mobile Number *" type="tel" autoComplete="tel" maxLength={16} value={values.phone} onChange={set("phone")} aria-label="Mobile number" />
+            {err("phone")}
           </div>
           <div>
-            <select className={field("grade")} value={values.grade} onChange={set("grade")} aria-label="Class">
-              <option value="">Class Seeking Admission *</option>
-              {classes.map((c) => <option key={c}>{c}</option>)}
+            <select className={field("type")} value={values.type} onChange={set("type")} aria-label="Enquiry type">
+              {types.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
-            {err("grade")}
           </div>
-          {!compact && (
-            <textarea
-              className={`${field("message")} sm:col-span-2`}
-              rows={4}
-              placeholder="Your message / query"
-              value={values.message}
-              onChange={set("message")}
-              aria-label="Message"
-            />
-          )}
+          <div className="sm:col-span-2">
+            <input className={field("subject")} placeholder="Subject" maxLength={255} value={values.subject} onChange={set("subject")} aria-label="Subject" />
+          </div>
+          <div className="sm:col-span-2">
+            <textarea className={field("message")} rows={compact ? 3 : 4} placeholder="Your message *" value={values.message} onChange={set("message")} aria-label="Message" />
+            {err("message")}
+          </div>
           {status === "error" && (
             <p className="text-sm font-medium text-saffron-600 sm:col-span-2">
               Something went wrong. Please call us at {primaryContact.phone}.

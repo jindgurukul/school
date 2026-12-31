@@ -1,5 +1,6 @@
 import { Mail, MapPin, MessageCircle, PhoneCall } from "lucide-react";
 import PageHero from "@/components/ui/PageHero";
+import SchoolName from "@/components/ui/SchoolName";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import EnquiryForm from "@/components/sections/EnquiryForm";
@@ -53,7 +54,7 @@ export default function ContactPage() {
               <div className="absolute inset-0 bg-dots opacity-40" />
               <div className="relative">
                 <p className="text-xs font-bold uppercase tracking-widest text-gold-400">{school.place}</p>
-                <h3 className="mt-1 text-2xl font-semibold">{school.fullName}</h3>
+                <h3 className="mt-1 text-2xl font-semibold"><SchoolName light /></h3>
                 <p className="mt-1 text-sm text-white/70">{school.board} • Affiliation No. {school.affiliationNo} • School Code {school.schoolCode}</p>
                 <ul className="mt-6 space-y-4 text-sm">
                   <li className="flex gap-3">

@@ -1,0 +1,66 @@
+/* The website styles headings with its display serif; the panel uses the UI font. */
+.redix-root :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--default-font-family);
+  letter-spacing: normal;
+}
+
+/* Rich text editor (event description) */
+.redix-root .ql-toolbar.ql-snow {
+  border-color: var(--gray-a7);
+  border-radius: 6px 6px 0 0;
+}
+.redix-root .ql-container.ql-snow {
+  border-color: var(--gray-a7);
+  border-radius: 0 0 6px 6px;
+  font-size: 13px;
+}
+.redix-root .ql-editor {
+  min-height: 160px;
+}
+
+/* Access permission cards on the user page */
+.permission-grid {
+  column-count: 3;
+  column-gap: 16px;
+}
+.permission-card {
+  break-inside: avoid;
+  margin-bottom: 16px;
+}
+@media (max-width: 992px) {
+  .permission-grid { column-count: 2; }
+}
+@media (max-width: 576px) {
+  .permission-grid { column-count: 1; }
+}
+
+/* Login page: school photo, lightly blurred, behind a see-through box */
+.login-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.login-bg {
+  z-index: -1;
+  object-fit: cover;
+  filter: blur(3px);
+  transform: scale(1.03); /* hides the soft edges the blur leaves */
+}
+
+.login-box {
+  width: 100%;
+  max-width: 400px;
+  padding: 28px;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.5);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.25);
+}
+
+/* Darker than the default link blue, to stay readable on the photo */
+.login-box .rt-Button.rt-variant-ghost {
+  color: var(--accent-12);
+}

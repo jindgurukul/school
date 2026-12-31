@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Sparkles } from "lucide-react";
 import EnquiryForm from "@/components/sections/EnquiryForm";
+import { school } from "@/data/site";
 
 const EVENT = "gv:open-enquiry";
 
@@ -53,6 +54,8 @@ export default function EnquiryModal() {
                 <span className="inline-flex items-center gap-2 rounded-md bg-gold-500 px-3 py-1 text-xs font-bold uppercase text-maroon-950">
                   <Sparkles className="h-3.5 w-3.5" /> Admissions Open
                 </span>
+                <p className="mt-5 font-display text-lg font-bold leading-snug text-gold-400">{school.trustName}</p>
+                <p className="font-display text-lg font-semibold leading-snug">{school.name}</p>
                 <h3 className="mt-5 text-3xl font-semibold leading-tight">
                   Session <span className="text-gold-400">2027-28</span>
                 </h3>
