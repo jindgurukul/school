@@ -90,7 +90,7 @@ export default function AboutPage() {
       <section className="bg-cream py-20">
         <div className="container-x">
           <SectionHeading eyebrow="Leadership" title="The Visionaries Behind" highlight="Gurukul" text={`${school.fullName} is run by ${school.society}.`} />
-          <Leadership />
+          <Leadership showPrincipal={false} />
         </div>
       </section>
 

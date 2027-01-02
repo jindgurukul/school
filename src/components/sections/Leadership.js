@@ -24,9 +24,9 @@ function Card({ image, icon: I, role, name, nameHi, lines, delay, variant, conta
   );
 }
 
-export default function Leadership() {
+export default function Leadership({ showPrincipal = true }) {
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-3">
+    <div className={`mx-auto grid gap-8 ${showPrincipal ? "max-w-6xl md:grid-cols-3" : "max-w-4xl md:grid-cols-2"}`}>
       <Card
         image={chairman.image}
         icon={Landmark}
@@ -44,16 +44,18 @@ export default function Leadership() {
         lines={[school.fullName, `Run by ${school.society}`]}
         delay={0.1}
       />
-      <Card
-        image={principal.image}
-        contain={principal.contain}
-        icon={GraduationCap}
-        role={principal.role}
-        name={principal.name}
-        lines={[principal.qualification, ...principal.experience.map((e) => `${e.value} ${e.label}`)]}
-        delay={0.2}
-        variant="light"
-      />
+      {showPrincipal && (
+        <Card
+          image={principal.image}
+          contain={principal.contain}
+          icon={GraduationCap}
+          role={principal.role}
+          name={principal.name}
+          lines={[principal.qualification, ...principal.experience.map((e) => `${e.value} ${e.label}`)]}
+          delay={0.2}
+          variant="light"
+        />
+      )}
     </div>
   );
 }

@@ -11,7 +11,7 @@ export default function KeyPeople() {
   return (
     <section id="key-people" className="bg-ivory py-24">
       <div className="container-x">
-        <SectionHeading eyebrow="School Administration" title="Principal, Manager &" highlight="Junior Wing" />
+        <SectionHeading eyebrow="School Administration" title="Manager, Principal &" highlight="Junior Wing" />
         <div className="mx-auto grid max-w-5xl gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {keyPeople.map((p, i) => {
             const Icon = icons[p.icon];
