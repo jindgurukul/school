@@ -1,3 +1,4 @@
+import KalashTagline from "@/components/home/KalashTagline";
 import { CheckCircle2, ArrowRight } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import SmartImage from "@/components/ui/SmartImage";
@@ -37,7 +38,7 @@ export default function Welcome() {
 
         <div>
           <Reveal>
-            <span className="font-hindi text-lg text-gold-500">{school.taglineHi}</span>
+            <KalashTagline className="text-lg text-gold-500" />
             <h2 className="mt-3 text-4xl font-semibold leading-tight text-maroon-900 sm:text-5xl">
               Welcome to{" "}
               <span className="block text-2xl font-bold text-saffron-700 sm:text-4xl">{school.trustName}</span>

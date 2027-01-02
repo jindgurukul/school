@@ -1,9 +1,10 @@
+import KalashTagline from "@/components/home/KalashTagline";
 import { ArrowRight, Phone, ReceiptIndianRupee } from "lucide-react";
 import Link from "next/link";
 import Reveal from "@/components/ui/Reveal";
 import SmartImage from "@/components/ui/SmartImage";
 import EnquiryButton from "@/components/sections/EnquiryButton";
-import { feeStructure, primaryContact, school } from "@/data/site";
+import { feeStructure, primaryContact } from "@/data/site";
 
 export default function AdmissionBanner() {
   return (
@@ -20,7 +21,7 @@ export default function AdmissionBanner() {
               Session {feeStructure.session}
             </span>
             <h2 className="mt-5 text-4xl font-semibold sm:text-5xl">Admission Open</h2>
-            <p className="mt-3 font-hindi text-xl text-gold-400">{school.taglineHi}</p>
+            <KalashTagline className="mt-3 text-xl text-gold-400" />
             <p className="mt-5 max-w-xl leading-8 text-white/80">
               Admissions are open from Nursery to Class XII in Hindi and English medium, including the Science stream in Classes XI and XII. Registration charges are just ₹500 for every class.
             </p>
